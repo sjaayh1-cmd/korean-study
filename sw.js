@@ -1,12 +1,25 @@
-const SHELL_CACHE = 'korean-study-v62-shell-2';
+const SHELL_CACHE = 'korean-study-v62-shell-4';
 const RUNTIME_CACHE = 'korean-study-v62-runtime-2';
 const APP_SHELL = [
   './', './index.html', './topik-vocabulary.html',
-  './extra-learning.html', './manifest.webmanifest', './pwa.js?v=6.2.1', './browser-tts.js?v=6.2.1'
+  './extra-learning.html', './manifest.webmanifest', './pwa.js?v=6.2.3', './browser-tts.js?v=6.2.3'
 ];
 const CACHEABLE_EXTERNAL = url =>
   url.hostname === 'cdn.jsdelivr.net' ||
   (url.hostname === 'huggingface.co' && url.pathname.includes('/voices/'));
+
+async function fetchVoiceResource(request) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(request);
+      if (attempt === 1 || ![408, 502, 503, 504].includes(response.status)) return response;
+      if (response.body) await response.body.cancel();
+    } catch (error) {
+      if (attempt === 1 || request.signal.aborted || self.navigator.onLine === false) throw error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 800));
+  }
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -19,7 +32,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    const obsolete = keys.filter(key => ['korean-study-v6-android-shell-1', 'korean-study-v6-shell-1', 'korean-study-v62-shell-1'].includes(key));
+    const obsolete = keys.filter(key => ['korean-study-v6-android-shell-1', 'korean-study-v6-shell-1', 'korean-study-v62-shell-1', 'korean-study-v62-shell-2', 'korean-study-v62-shell-3'].includes(key));
     await Promise.all(obsolete.map(key => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -33,13 +46,19 @@ self.addEventListener('fetch', event => {
   // Cache the pinned browser runtime and the ten tiny voice embeddings.
   // The large ONNX model files are cached by Transformers.js itself.
   if (url.origin !== self.location.origin) {
-    if (!CACHEABLE_EXTERNAL(url)) return;
+    const model = url.hostname === 'huggingface.co' &&
+      url.pathname.startsWith('/open-world-group/Supertonic-3-ONNX/resolve/');
+    if (!CACHEABLE_EXTERNAL(url) && !model) return;
+    if (model && !url.pathname.includes('/voices/')) {
+      event.respondWith(fetchVoiceResource(request));
+      return;
+    }
     event.respondWith((async () => {
       const cache = await caches.open(url.pathname.includes('/voices/') ? 'korean-study-v62-voice-styles' : RUNTIME_CACHE);
       const cached = await cache.match(request, { ignoreVary: true });
       if (cached) return cached;
       try {
-        const response = await fetch(request);
+        const response = await fetchVoiceResource(request);
         if (response && response.ok && response.type !== 'opaque') await cache.put(request, response.clone());
         return response;
       } catch (error) {

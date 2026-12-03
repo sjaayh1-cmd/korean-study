@@ -201,6 +201,12 @@ body.no-motion *,body.no-motion *:before,body.no-motion *:after{animation:none!i
       <button type="button" onclick="prepareOfflineLearning()">准备离线网页</button>
       <button type="button" onclick="testAndroidSpeech()">试听韩语发音</button>
     </div>
+    <div class="mobile-install-row">
+      <button id="exportTtsPack" type="button">导出电脑语音包</button>
+      <button id="importTtsPack" type="button">从文件导入语音包</button>
+      <input id="ttsPackFile" type="file" accept=".kvoice" hidden>
+    </div>
+    <p>手机无法直接下载时，可从已准备好语音的电脑浏览器导出 .kvoice 文件，传到手机后在这里导入。首次导入仍需联网加载网页和语音运行库。</p>
     <progress id="ttsPackProgress" max="100" value="0" hidden style="width:100%;height:12px;margin:12px 0"></progress>
     <p id="ttsPackStatus" class="mobile-status" role="status" data-state="warn">尚未确认语音模型。点击上方按钮开始首次下载；下载成功后会自动保存在本机浏览器。</p>
     <p class="meta">语音模型、运行时和已生成的短句读音会分别缓存。每台设备、每个浏览器需要各自下载一次；不要清除本站点数据。</p>
@@ -450,4 +456,4 @@ renderProfile();
 const requestedView = location.hash.slice(1);
 const hasRequestedView = Array.from(document.querySelectorAll('[data-nav]')).some(button => button.dataset.nav === requestedView);
 showView(hasRequestedView ? requestedView : 'home');
-</script><script src="./browser-tts.js?v=6.2.1" defer></script><script src="./pwa.js?v=6.2.1" defer></script></body></html>
+</script><script src="./browser-tts.js?v=6.2.3" defer></script><script src="./pwa.js?v=6.2.3" defer></script></body></html>

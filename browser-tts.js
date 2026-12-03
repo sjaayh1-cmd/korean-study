@@ -61,7 +61,12 @@
       const request = new Request(url, { mode: 'cors' });
       if (!await cache.match(request)) {
         if (!navigator.onLine) throw new Error(`音色 ${voice} 尚未缓存；请联网重新准备离线语音包。`);
-        const response = await fetch(request);
+        let response;
+        try {
+          response = await fetch(request);
+        } catch (error) {
+          throw new Error(`无法从 huggingface.co 下载音色 voices/${voice}.bin：${error.message}`, { cause: error });
+        }
         if (!response.ok) throw new Error(`下载音色 ${voice} 失败：HTTP ${response.status}`);
         await cache.put(request, response.clone());
       }
@@ -86,7 +91,12 @@
   async function loadTransformerLibrary() {
     if (transformerModule) return transformerModule;
     setStatus('正在加载网页端语音运行库…', 'warn');
-    const mod = await import(TRANSFORMERS_URL);
+    let mod;
+    try {
+      mod = await import(TRANSFORMERS_URL);
+    } catch (error) {
+      throw new Error(`无法从 cdn.jsdelivr.net 加载语音运行库：${error.message}`, { cause: error });
+    }
     const env = mod.env;
     env.allowRemoteModels = true;
     env.allowLocalModels = false;
@@ -108,14 +118,24 @@
       setProgress(0, true);
       setStatus('正在加载 Supertonic 3 韩语模型。首次下载约 210 MB，请保持页面打开…', 'warn');
       const modelFiles = new Set();
+      const pendingFiles = new Set();
       const pipe = await pipeline('text-to-speech', MODEL_ID, {
         revision: MODEL_REVISION,
         device: 'wasm',
         dtype: { text_encoder: 'fp32', latent_denoiser: 'q8', voice_decoder: 'fp32' },
         progress_callback(event) {
           updateModelProgress(event);
-          if (event.status === 'done' && event.name === MODEL_ID) modelFiles.add(event.file);
+          if (event.name !== MODEL_ID || !event.file) return;
+          if (event.status === 'initiate') pendingFiles.add(event.file);
+          if (event.status === 'done') {
+            pendingFiles.delete(event.file);
+            modelFiles.add(event.file);
+          }
         }
+      }).catch(error => {
+        const files = [...pendingFiles].join('、');
+        const context = files ? `模型加载失败（huggingface.co，尚未完成：${files}）` : '模型或 WASM 初始化失败';
+        throw new Error(`${context}：${error.message}`, { cause: error });
       });
       try {
         setStatus('正在验证浏览器缓存并生成韩语试音…', 'warn');
@@ -289,6 +309,150 @@
       setStatus(ready ? '当前离线：已准备过语音包，可直接测试发音。' : '当前离线且尚无语音包记录；请联网完成首次下载。', ready ? 'ok' : 'warn');
     }
   }
+
+  const MODEL_BASE = 'https://huggingface.co/' + MODEL_ID + '/resolve/' + MODEL_REVISION + '/';
+  const MODEL_CACHE = 'transformers-cache';
+  const PACK_FORMAT = 'korean-study-voice-pack-1';
+  const PACK_LIMIT = 450 * 1024 * 1024;
+  const REQUIRED_FILES = [
+    'config.json', 'tokenizer.json', 'tokenizer_config.json',
+    'onnx/text_encoder.onnx', 'onnx/latent_denoiser_quantized.onnx', 'onnx/voice_decoder.onnx',
+    ...VOICES.map(voice => 'voices/' + voice + '.bin')
+  ];
+  let transferringPack = false;
+
+  function packCacheName(file) {
+    return file.startsWith('voices/') ? VOICE_CACHE : MODEL_CACHE;
+  }
+
+  function packFileAllowed(file) {
+    return REQUIRED_FILES.includes(file) ||
+      /^[a-z][a-z0-9_-]*\.json$/.test(file) ||
+      /^onnx\/(text_encoder|latent_denoiser|voice_decoder)(?:_quantized)?\.onnx_data(?:_\d+)?$/.test(file);
+  }
+
+  function validatePackEntries(entries, dataSize) {
+    if (!Array.isArray(entries) || entries.length > 64 || dataSize > PACK_LIMIT) {
+      throw new Error('语音包大小或文件数量不符合要求');
+    }
+    const names = new Set();
+    let size = 0;
+    for (const entry of entries) {
+      if (!entry || typeof entry.file !== 'string' || !packFileAllowed(entry.file) ||
+          names.has(entry.file) || !Number.isSafeInteger(entry.size) || entry.size <= 0) {
+        throw new Error('语音包含有无效文件记录');
+      }
+      names.add(entry.file);
+      size += entry.size;
+    }
+    if (size !== dataSize || REQUIRED_FILES.some(file => !names.has(file))) {
+      throw new Error('语音包不完整。请在能发音的电脑浏览器上重新导出');
+    }
+  }
+
+  async function collectPack() {
+    const entries = [];
+    const blobs = [];
+    for (const cacheName of [MODEL_CACHE, VOICE_CACHE]) {
+      const cache = await caches.open(cacheName);
+      for (const request of await cache.keys()) {
+        if (!request.url.startsWith(MODEL_BASE)) continue;
+        const file = request.url.slice(MODEL_BASE.length);
+        if (!packFileAllowed(file) || packCacheName(file) !== cacheName) continue;
+        const response = await cache.match(request);
+        if (!response?.ok) continue;
+        const blob = await response.blob();
+        entries.push({file, size: blob.size});
+        blobs.push(blob);
+      }
+    }
+    validatePackEntries(entries, blobs.reduce((total, blob) => total + blob.size, 0));
+    const header = new TextEncoder().encode(JSON.stringify({format: PACK_FORMAT, revision: MODEL_REVISION, entries}));
+    const prefix = new DataView(new ArrayBuffer(4));
+    prefix.setUint32(0, header.length);
+    return new Blob([prefix.buffer, header, ...blobs], {type: 'application/octet-stream'});
+  }
+
+  async function storePack(pack, report = () => {}) {
+    if (pack.size < 5 || pack.size > PACK_LIMIT + 65540) throw new Error('语音包大小无效');
+    const prefix = new DataView(await pack.slice(0, 4).arrayBuffer());
+    const length = prefix.getUint32(0);
+    if (!length || length > 65536 || length > pack.size - 4) throw new Error('无法识别语音包');
+    const header = JSON.parse(await pack.slice(4, 4 + length).text());
+    if (header?.format !== PACK_FORMAT || header.revision !== MODEL_REVISION) {
+      throw new Error('语音包版本不匹配。请在电脑上的同一网站重新导出');
+    }
+    let offset = 4 + length;
+    validatePackEntries(header.entries, pack.size - offset);
+    for (const entry of header.entries) {
+      const cache = await caches.open(packCacheName(entry.file));
+      const mime = entry.file.endsWith('.json') ? 'application/json' : 'application/octet-stream';
+      const bytes = pack.slice(offset, offset + entry.size, mime);
+      const key = MODEL_BASE + entry.file;
+      if (!await cache.match(key)) await cache.put(key, new Response(bytes));
+      offset += entry.size;
+      report(offset / pack.size * 100);
+    }
+  }
+
+  function setTransferBusy(busy) {
+    transferringPack = busy;
+    for (const id of ['exportTtsPack', 'importTtsPack', 'downloadTtsPack']) {
+      const button = byId(id);
+      if (button) button.disabled = busy;
+    }
+  }
+
+  async function exportOfflineVoice() {
+    if (transferringPack || byId('downloadTtsPack')?.disabled) return;
+    setTransferBusy(true);
+    try {
+      setStatus('正在打包电脑浏览器里的模型和音色…', 'warn');
+      const pack = await collectPack();
+      const url = URL.createObjectURL(pack);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'korean-study-voice.kvoice';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setStatus('已生成语音包。把 .kvoice 文件传到手机，再在本页点击「从文件导入语音包」。');
+    } catch (error) {
+      setStatus('导出失败：' + error.message, 'warn');
+    } finally {
+      setTransferBusy(false);
+    }
+  }
+
+  async function importOfflineVoice(file) {
+    if (!file || transferringPack || byId('downloadTtsPack')?.disabled) return;
+    setTransferBusy(true);
+    try {
+      await requireKoreanOfflinePage();
+      await requestPersistentStorage();
+      await storePack(file, percent => {
+        setProgress(percent, true);
+        setStatus('正在导入模型和音色 · ' + Math.round(percent) + '%', 'warn');
+      });
+      setStatus('文件已导入，正在初始化语音并验证试音…', 'warn');
+      await ensurePipeline();
+    } catch (error) {
+      setStatus('导入或试音失败：' + error.message, 'warn');
+    } finally {
+      setTransferBusy(false);
+    }
+  }
+
+
+  byId('exportTtsPack')?.addEventListener('click', exportOfflineVoice);
+  const packInput = byId('ttsPackFile');
+  byId('importTtsPack')?.addEventListener('click', () => packInput?.click());
+  packInput?.addEventListener('change', () => {
+    const file = packInput.files[0];
+    packInput.value = '';
+    importOfflineVoice(file);
+  });
 
   window.speak = speak;
   window.stopSpeech = stopSpeech;
