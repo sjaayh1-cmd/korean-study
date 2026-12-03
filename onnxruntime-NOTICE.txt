@@ -1,0 +1,7 @@
+ONNX Runtime Web 1.22.0-dev.20250409-89f8206ba4
+Copyright (c) Microsoft Corporation.
+License: MIT
+
+These ONNX Runtime Web files are from the unmodified Transformers.js 3.8.1 npm distribution.
+ONNX Runtime license: https://github.com/microsoft/onnxruntime/blob/main/LICENSE
+ONNX Runtime third-party notices: https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt
