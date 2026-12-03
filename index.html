@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>韩语学习助手 V3.1</title>
+<style>
+body{background:#f0f4ff;color:#24304a;font-family:Arial,sans-serif;max-width:900px;margin:auto;padding:24px}header,section{padding:24px;border-radius:18px;margin-bottom:18px;background:white}header{background:#4263eb;color:white}button{background:#4263eb;color:white;border:0;border-radius:9px;padding:12px;margin:5px;cursor:pointer}#card{background:#edf2ff;color:#24304a;width:100%;min-height:180px;font-size:30px}progress{width:100%;accent-color:#4263eb}label{display:block;padding:8px}.example{background:#f5f7ff;padding:12px;margin:10px 0;border-radius:10px}
+</style></head><body>
+<header><h1>延世韩国语学习助手 V3.1</h1><p>第一单元辅助练习 · 问候和介绍</p></header>
+<section><h2>学习进度</h2><p id="stats"></p><progress id="bar"></progress><p id="status"></p><p id="best"></p></section>
+<section><h2>01 基础词汇</h2><p id="position"></p><button id="card" onclick="flip()"></button><p>点击卡片翻面</p><p id="markStatus"></p><label>韩语音色 <select id="voice"></select></label><label>语速 <select id="rate"><option value="0.7">慢速</option><option value="0.9" selected>学习速度</option><option value="1">正常</option></select></label><p id="speechStatus" role="status"></p><button onclick="stopSpeech()">停止朗读</button><button onclick="move(-1)">上一张</button><button onclick="speak(words[i][0])">🔊 朗读</button><button onclick="move(1)">下一张</button><br><button onclick="mark(true)">已掌握</button><button onclick="mark(false)">未掌握</button></section>
+<section><h2>02 基础语法</h2><div id="grammar"></div></section>
+<section><h2>03 情景对话</h2><div id="dialogue"></div></section>
+<section><h2>04 自我介绍</h2><div id="intro"></div><button onclick="speak(intro.map(x=>x[0]).join(' '))">朗读全文</button></section>
+<section><h2>05 单元测试</h2><div id="quiz"></div><button onclick="grade()">提交答案</button><p id="result"></p></section>
+<p>原创辅助练习，非教材全文。</p>
+<script>
+const words=[["안녕하세요","您好"],["감사합니다","谢谢"],["학생","学生"],["선생님","老师"],["이름","名字"],["학교","学校"],["친구","朋友"],["한국","韩国"],["중국","中国"],["반갑습니다","很高兴认识您"],["사람","人"],["저","我（谦称）"],["네","是的"],["아니요","不"],["회사원","公司职员"],["의사","医生"],["대학교","大学"],["한국어","韩语"],["만나다","见面"],["안녕히 가세요","再见（对离开的人说）"]];
+const $=id=>document.getElementById(id);
+let saved={};try{saved=JSON.parse(localStorage.getItem("koreanV3")||"{}")||{}}catch(e){}
+let i=Number.isInteger(saved.index)?Math.max(0,Math.min(19,saved.index)):0;
+let known=new Set((Array.isArray(saved.known)?saved.known:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<20));
+let missed=new Set((Array.isArray(saved.missed)?saved.missed:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<20));
+let best=Math.max(0,Math.min(5,Number(saved.best)||0)), flipped=false;
+function save(){try{localStorage.setItem("koreanV3",JSON.stringify({index:i,known:[...known],missed:[...missed],best}));$("status").textContent="学习进度已自动保存"}catch(e){$("status").textContent="浏览器无法保存进度"}}
+function update(){$("card").textContent=words[i][flipped?1:0];$("position").textContent=(i+1)+" / "+words.length;$("stats").textContent="已掌握 "+known.size+" / "+words.length+" · "+Math.round(known.size/words.length*100)+"%";$("bar").max=words.length;$("bar").value=known.size;$("markStatus").textContent=known.has(i)?"已掌握":missed.has(i)?"需要复习":"尚未标记";$("best").textContent="测试最高分："+best+" / 5"}
+function flip(){flipped=!flipped;update()}
+function move(n){i=(i+n+words.length)%words.length;flipped=false;update();save()}
+function mark(ok){known.delete(i);missed.delete(i);(ok?known:missed).add(i);update();save()}
+let voices=[], active=null, timer=null;
+const synth=window.speechSynthesis;
+function loadVoices(){if(!synth)return;const old=$("voice").value;voices=synth.getVoices().filter(v=>/^ko(?:-|$)/i.test(v.lang)).sort((a,b)=>Number(b.localService)-Number(a.localService));$("voice").replaceChildren();voices.forEach(v=>{const o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name+(v.localService?"（本地）":"（在线）");$("voice").append(o)});if(voices.some(v=>v.voiceURI===old))$("voice").value=old;if(!voices.length)$("speechStatus").textContent="正在查找韩语音色…";else if(!active)$("speechStatus").textContent="韩语音色已就绪";}
+if(synth){loadVoices();synth.addEventListener("voiceschanged",loadVoices);setTimeout(loadVoices,1000);}
+function stopSpeech(){active=null;clearTimeout(timer);if(synth)synth.cancel();$("speechStatus").textContent="已停止";}
+function speak(text){const status=$("speechStatus");if(!synth){status.textContent="浏览器不支持语音合成";return}if(active){status.textContent="正在朗读，请稍候或点击停止";return}loadVoices();const voice=voices.find(v=>v.voiceURI===$("voice").value)||voices[0];if(!voice){status.textContent="未找到韩语音色，请检查 Windows 韩语语音包";return}const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.voice=voice;u.rate=Number($("rate").value);active=u;status.textContent="正在准备朗读…";function finish(msg){if(active!==u)return;active=null;clearTimeout(timer);status.textContent=msg;}u.onstart=()=>{if(active!==u)return;clearTimeout(timer);status.textContent="正在朗读…";timer=setTimeout(()=>{finish("朗读超时，请重试");synth.cancel()},60000)};u.onend=()=>finish("朗读完成");u.onerror=e=>finish("朗读失败："+e.error);timer=setTimeout(()=>{if(active!==u)return;finish("语音启动超时，请尝试本地音色");synth.cancel()},12000);try{synth.speak(u)}catch(e){finish("朗读失败："+e.message)}}
+function examples(id,items){items.forEach(([ko,zh])=>{const d=document.createElement("div");d.className="example";const p=document.createElement("p");p.textContent=ko+" — "+zh;const b=document.createElement("button");b.textContent="朗读";b.onclick=()=>speak(ko);d.append(p,b);$(id).append(d)})}
+examples("grammar",[["저는 학생입니다.","입니다：是……；我是学生。"],["저는 중국 사람입니다.","은/는：主题助词，有收音用은，无收音用는。"],["학생입니까?","입니까?：是……吗？"],["저는 선생님이 아닙니다.","이/가 아닙니다：不是……；我不是老师。"]]);
+examples("dialogue",[["안녕하세요!","A：您好！"],["안녕하세요! 반갑습니다.","B：您好！很高兴认识您。"],["학생입니까?","A：您是学生吗？"],["네, 학생입니다.","B：是的，我是学生。"]]);
+const intro=[["안녕하세요.","您好。"],["저는 중국 사람입니다.","我是中国人。"],["저는 학생입니다.","我是学生。"],["만나서 반갑습니다.","很高兴认识您。"],["감사합니다.","谢谢。"]];examples("intro",intro);
+const qs=[["학생 是什么意思？",["学生","老师","朋友"],0],["감사합니다 是什么意思？",["您好","谢谢","再见"],1],["저는 학생입니다. 的意思是？",["我是老师","我是中国人","我是学生"],2],["正式疑问形式是？",["입니까?","입니다","이름"],0],["반갑습니다 是什么意思？",["谢谢","很高兴认识您","学校"],1]];
+qs.forEach(([q,opts],n)=>{const d=document.createElement("div");const h=document.createElement("h3");h.textContent=(n+1)+". "+q;d.append(h);opts.forEach((o,k)=>{const l=document.createElement("label"),r=document.createElement("input");r.type="radio";r.name="q"+n;r.value=k;l.append(r,document.createTextNode(o));d.append(l)});$("quiz").append(d)});
+function grade(){let score=0;const feedback=[];qs.forEach(([q,opts,a],n)=>{const r=document.querySelector('input[name="q'+n+'"]:checked');if(r&&Number(r.value)===a)score++;else feedback.push("第"+(n+1)+"题："+opts[a])});best=Math.max(best,score);$("result").textContent="得分："+score+"/5。"+feedback.join("；");update();save()}
+update();save();
+</script></body></html>
