@@ -1,8 +1,8 @@
-const SHELL_CACHE = 'korean-study-v62-shell-rollback-1';
+const SHELL_CACHE = 'korean-study-v62-shell-rollback-2';
 const RUNTIME_CACHE = 'korean-study-v62-runtime-2';
 const APP_SHELL = [
   './', './index.html', './topik-vocabulary.html',
-  './extra-learning.html', './manifest.webmanifest', './pwa.js?v=6.2.5-rollback', './browser-tts.js?v=6.2.5-rollback'
+  './extra-learning.html', './manifest.webmanifest', './pwa.js?v=6.2.5-r2', './browser-tts.js?v=6.2.5-r2'
 ];
 const CACHEABLE_EXTERNAL = url =>
   url.hostname === 'cdn.jsdelivr.net' ||
@@ -32,7 +32,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    const obsolete = keys.filter(key => ['korean-study-v6-android-shell-1', 'korean-study-v6-shell-1', 'korean-study-v62-shell-1', 'korean-study-v62-shell-2', 'korean-study-v62-shell-3', 'korean-study-v62-shell-4', 'korean-study-v62-shell-5', 'korean-study-v62-shell-6', 'korean-study-v62-shell-7', 'korean-study-v62-shell-8'].includes(key));
+    const obsolete = keys.filter(key => ['korean-study-v6-android-shell-1', 'korean-study-v6-shell-1', 'korean-study-v62-shell-1', 'korean-study-v62-shell-2', 'korean-study-v62-shell-3', 'korean-study-v62-shell-4', 'korean-study-v62-shell-5', 'korean-study-v62-shell-6', 'korean-study-v62-shell-7', 'korean-study-v62-shell-8', 'korean-study-v62-shell-rollback-1'].includes(key));
     await Promise.all(obsolete.map(key => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -68,7 +68,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.pathname.includes('/api/')) return;
+  if (url.pathname.includes('/api/') || url.pathname.slice(url.pathname.lastIndexOf('/') + 1).startsWith('voice-pack-')) return;
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
