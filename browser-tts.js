@@ -40,22 +40,6 @@
     return `https://huggingface.co/${MODEL_ID}/resolve/${MODEL_REVISION}/voices/${voice}.bin`;
   }
 
-  async function ensureServiceWorkerControl() {
-    if (!('serviceWorker' in navigator)) return false;
-    if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      throw new Error('离线语音需要 HTTPS 网站；请通过 GitHub Pages 地址打开。');
-    }
-    await navigator.serviceWorker.register('./sw.js', { scope: './' });
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) {
-      await Promise.race([
-        new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true })),
-        new Promise(resolve => setTimeout(resolve, 1800))
-      ]);
-    }
-    return Boolean(navigator.serviceWorker.controller);
-  }
-
   async function requestPersistentStorage() {
     try {
       if (navigator.storage?.persist) await navigator.storage.persist();
@@ -107,10 +91,8 @@
     env.allowRemoteModels = true;
     env.allowLocalModels = false;
     env.useBrowserCache = true;
-    if ('useWasmCache' in env) env.useWasmCache = true;
-    env.cacheKey = 'korean-study-v62-transformers-cache';
     // GitHub Pages does not set COOP/COEP, so use one WASM thread for broad compatibility.
-    if (env.backends?.onnx?.wasm) env.backends.onnx.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, navigator.hardwareConcurrency || 2)) : 1;
+    if (env.backends?.onnx?.wasm) env.backends.onnx.wasm.numThreads = 1;
     transformerModule = mod;
     return mod;
   }
@@ -119,20 +101,41 @@
     if (synthesizer) return synthesizer;
     if (pipelinePromise) return pipelinePromise;
     pipelinePromise = (async () => {
-      await ensureServiceWorkerControl();
+      setStatus('正在检查离线网页缓存…', 'warn');
+      await requireKoreanOfflinePage();
       await requestPersistentStorage();
       const { pipeline } = await loadTransformerLibrary();
       setProgress(0, true);
       setStatus('正在加载 Supertonic 3 韩语模型。首次下载约 210 MB，请保持页面打开…', 'warn');
+      const modelFiles = new Set();
       const pipe = await pipeline('text-to-speech', MODEL_ID, {
         revision: MODEL_REVISION,
         device: 'wasm',
         dtype: { text_encoder: 'fp32', latent_denoiser: 'q8', voice_decoder: 'fp32' },
-        progress_callback: updateModelProgress
+        progress_callback(event) {
+          updateModelProgress(event);
+          if (event.status === 'done' && event.name === MODEL_ID) modelFiles.add(event.file);
+        }
       });
-      synthesizer = pipe;
-      await cacheVoiceStyles();
-      try { localStorage.setItem('korean-study-v62-tts-ready', '1'); } catch (_) {}
+      try {
+        setStatus('正在验证浏览器缓存并生成韩语试音…', 'warn');
+        await cacheVoiceStyles();
+        const modelCache = await caches.open('transformers-cache');
+        const base = `https://huggingface.co/${MODEL_ID}/resolve/${MODEL_REVISION}/`;
+        const cached = await Promise.all([...modelFiles].map(file => modelCache.match(base + file)));
+        if (!cached.length || cached.some(response => !response)) {
+          throw new Error('模型文件未完整保存，请检查浏览器存储空间');
+        }
+        const sample = await pipe('<ko>안녕하세요.</ko>', {
+          speaker_embeddings: voiceUrl('M1'), num_inference_steps: 5
+        });
+        if (!sample.audio?.length) throw new Error('语音模型未生成试音');
+        try { localStorage.setItem('korean-study-v62-tts-ready', '1'); } catch (_) {}
+        synthesizer = pipe;
+      } catch (error) {
+        try { await pipe.dispose(); } catch (_) {}
+        throw error;
+      }
       setProgress(100, true);
       setStatus('离线语音包已准备完成。现在可以断网测试韩语发音。', 'ok');
       const button = byId('downloadTtsPack');
@@ -229,10 +232,10 @@
   async function speak(text) {
     const clean = String(text ?? '').trim();
     if (!clean) { setStatus('没有可朗读的韩语内容。', 'warn'); return; }
-    unlockAudio(); // Request audio permission synchronously from the user's click.
     const voice = selectedVoice();
     const speed = selectedSpeed();
     try {
+      unlockAudio();
       const cache = await caches.open(AUDIO_CACHE);
       const key = await audioCacheKey(clean, voice, speed);
       const cached = await cache.match(key);
@@ -280,7 +283,7 @@
     try { ready = hasReadyFlag(); } catch (_) {}
     if (button && ready) button.textContent = '离线语音已准备 · 检查缓存';
     if (navigator.onLine) {
-      if (ready) setStatus('已记录离线语音包准备成功。点击朗读时会从本地缓存加载模型。', 'ok');
+      if (ready) setStatus('此浏览器曾准备过语音包。点击检查缓存或测试发音可重新验证。', 'ok');
       else setStatus('尚未下载离线语音包。首次联网点击「下载离线语音包」即可。', 'warn');
     } else {
       setStatus(ready ? '当前离线：已准备过语音包，可直接测试发音。' : '当前离线且尚无语音包记录；请联网完成首次下载。', ready ? 'ok' : 'warn');
@@ -297,3 +300,4 @@
   window.addEventListener('offline', refreshPackStatus);
   window.addEventListener('load', refreshPackStatus);
 })();
+

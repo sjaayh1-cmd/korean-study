@@ -34,36 +34,60 @@ async function installKoreanPwa(){
   }
   setPwaStatus('添加桌面快捷方式是可选项：Android Chrome 菜单「⋮」→「添加到主屏幕」。无需安装 APK。','warn');
 }
-async function prepareOfflineLearning(){
-  if(!('serviceWorker' in navigator)){setPwaStatus('当前浏览器不支持 Service Worker，无法离线打开网页。请使用最新版 Chrome/Edge。','warn');return;}
-  try{
-    const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
-    await navigator.serviceWorker.ready;
-    let persisted=false;
-    if(navigator.storage?.persist)persisted=await navigator.storage.persist();
-    const cache=await caches.open('korean-study-v62-shell-1');
-    const keys=await cache.keys();
-    setPwaStatus(`离线网页缓存已准备：${keys.length} 个文件。${persisted?'已申请并获准持久化存储。':'浏览器未授予持久化存储；请勿清理本站点数据。'}${reg.active?' Service Worker 已启用。':''}`,'ok');
-  }catch(error){setPwaStatus('离线网页准备失败：'+(error?.message||error)+'。请确认通过 HTTPS 打开网站。','warn');}
+const koreanShellCache = 'korean-study-v62-shell-2';
+async function requireKoreanOfflinePage() {
+  if (!window.isSecureContext || !navigator.serviceWorker) {
+    throw new Error('请在支持离线缓存的浏览器中通过 HTTPS 打开本站');
+  }
+  const worker = navigator.serviceWorker;
+  const hasShell = async () => Boolean(await (await caches.open(koreanShellCache)).match(new URL('./index.html', location.href)));
+  if (worker.controller && await hasShell()) return (await (await caches.open(koreanShellCache)).keys()).length;
+  let timer;
+  let onControl;
+  try {
+    await Promise.race([
+      (async () => {
+        await worker.register('./sw.js', { scope: './', updateViaCache: 'none' });
+        await worker.ready;
+        await new Promise(resolve => {
+          if (!timer) return;
+          onControl = () => { if (worker.controller) resolve(); };
+          worker.addEventListener('controllerchange', onControl);
+          onControl();
+        });
+      })(),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('离线网页初始化超时，请联网刷新后重试')), 20000);
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
+    timer = null;
+    if (onControl) worker.removeEventListener('controllerchange', onControl);
+  }
+  const cache = await caches.open(koreanShellCache);
+  const keys = await cache.keys();
+  if (!keys.some(key => key.url === new URL('./index.html', location.href).href)) {
+    throw new Error('新版离线网页尚未缓存，请联网刷新后重试');
+  }
+  return keys.length;
 }
-async function initKoreanPwa(){
-  const standalone=isStandalonePwa();
-  const a=document.getElementById('installPwaHero');
-  const b=document.getElementById('installPwaPage');
-  if(standalone){if(a){a.hidden=false;a.textContent='已添加';a.disabled=true;}if(b){b.textContent='已添加';b.disabled=true;}}
-  if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
-    try{
-      await navigator.serviceWorker.register('./sw.js',{scope:'./'});
-      await navigator.serviceWorker.ready;
-      const cache=await caches.open('korean-study-v62-shell-1');
-      const keys=await cache.keys();
-      setPwaStatus(`网页离线缓存已启用（${keys.length} 个文件）。首次再下载离线语音包，即可在本设备断网发音。`,'ok');
-      if(navigator.storage?.persist)await navigator.storage.persist();
-    }catch(e){setPwaStatus('Service Worker 注册失败：'+(e?.message||e)+'。请检查 HTTPS 部署。','warn');}
-  }else{
-    setPwaStatus('离线使用需要 HTTPS 网站（GitHub Pages 支持）。请通过网站地址打开。','warn');
+async function prepareOfflineLearning() {
+  setPwaStatus('正在检查离线网页缓存…', 'warn');
+  try {
+    const count = await requireKoreanOfflinePage();
+    setPwaStatus(`离线网页缓存已启用（${count} 个文件）。请在本设备下载并测试语音包。`);
+  } catch (error) {
+    setPwaStatus('离线网页准备失败：' + error.message, 'warn');
   }
 }
-window.addEventListener('online',()=>setPwaStatus('网络已连接。可下载或检查离线语音包。','ok'));
-window.addEventListener('offline',()=>setPwaStatus('当前已离线。已缓存网页和语音模型可继续使用。','ok'));
-window.addEventListener('load',initKoreanPwa);
+window.addEventListener('load', () => {
+  if (isStandalonePwa()) {
+    for (const id of ['installPwaHero', 'installPwaPage']) {
+      const button = document.getElementById(id);
+      if (button) { button.hidden = false; button.textContent = '已添加'; button.disabled = true; }
+    }
+  }
+  prepareOfflineLearning();
+});
+

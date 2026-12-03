@@ -399,7 +399,6 @@ function dictionary(reset=true){
 let localFiles=[],objectUrl=null;const player=$('player');function setTrack(){if(objectUrl)URL.revokeObjectURL(objectUrl);let f=localFiles[Number($('track').value)];if(!f)return;objectUrl=URL.createObjectURL(f);player.src=objectUrl;player.playbackRate=Number($('speed').value);$('audioStatus').textContent=f.name} $('files').onchange=()=>{localFiles=Array.from($('files').files).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));$('track').replaceChildren();localFiles.forEach((f,i)=>$('track').add(new Option(f.name,i)));if(localFiles.length)setTrack()};$('track').onchange=setTrack;$('speed').onchange=()=>player.playbackRate=Number($('speed').value);$('loop').onchange=()=>player.loop=$('loop').checked;player.onplaying=()=>$('wave').classList.add('play');player.onpause=player.onended=()=>$('wave').classList.remove('play');player.onerror=()=>{$('wave').classList.remove('play');$('audioStatus').textContent='无法播放此文件，请尝试其他格式或浏览器'};
 // V6.2 browser-only offline TTS is implemented in browser-tts.js.
 
-names.forEach((n,i)=>$('unit').add(new Option((i+1)+' · '+n,i)));$('unit').value=state.unit;choose(state.part);dictionary();renderTopik();renderProfile();showView('home');
 
 // V5.2: separate app areas. Existing koreanV5 data remains the Yonsei course record.
 const topikStoreKey="koreanTopikV52";
@@ -443,4 +442,12 @@ function switchDictionary(mode){
   $("topikDictTab").classList.toggle("active",!isYonsei);
 }
 
-</script><script src="./browser-tts.js" defer></script><script src="./pwa.js" defer></script></body></html>
+names.forEach((name, index) => $('unit').add(new Option((index + 1) + ' · ' + name, index)));
+$('unit').value = state.unit;
+choose(state.part);
+dictionary();
+renderProfile();
+const requestedView = location.hash.slice(1);
+const hasRequestedView = Array.from(document.querySelectorAll('[data-nav]')).some(button => button.dataset.nav === requestedView);
+showView(hasRequestedView ? requestedView : 'home');
+</script><script src="./browser-tts.js?v=6.2.1" defer></script><script src="./pwa.js?v=6.2.1" defer></script></body></html>
