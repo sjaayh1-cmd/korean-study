@@ -34,7 +34,7 @@ async function installKoreanPwa(){
   }
   setPwaStatus('添加桌面快捷方式是可选项：Android Chrome 菜单「⋮」→「添加到主屏幕」。无需安装 APK。','warn');
 }
-const koreanShellCache = 'korean-study-v62-shell-rollback-2';
+const koreanShellCache = 'korean-study-v62-shell-rollback-3';
 async function requireKoreanOfflinePage() {
   if (!window.isSecureContext || !navigator.serviceWorker) {
     throw new Error('请在支持离线缓存的浏览器中通过 HTTPS 打开本站');

@@ -216,13 +216,14 @@
   }
 
   async function audioCacheKey(text, voice, speed) {
-    const raw = new TextEncoder().encode(`${MODEL_REVISION}|${voice}|${speed}|${text}`);
+    const quality = isAndroid ? 'android-five-step|' : '';
+    const raw = new TextEncoder().encode(`${quality}${MODEL_REVISION}|${voice}|${speed}|${text}`);
     let id;
     if (crypto?.subtle?.digest) {
       const digest = await crypto.subtle.digest('SHA-256', raw);
       id = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
     } else {
-      id = btoa(unescape(encodeURIComponent(`${voice}|${speed}|${text}`))).replace(/[^a-z0-9]/gi, '').slice(0, 120);
+      id = btoa(unescape(encodeURIComponent(`${quality}${voice}|${speed}|${text}`))).replace(/[^a-z0-9]/gi, '').slice(0, 120);
     }
     return new Request(new URL(`__korean_tts_audio__/${id}`, location.origin).href);
   }
@@ -351,10 +352,6 @@
   let appleUtterance = null;
   let playbackRequest = 0;
 
-  function modelSteps(text) {
-    return isAndroid && text.length <= 24 ? 3 : 5;
-  }
-
   function speakWithAppleVoice(text, speed) {
     const engine = window.speechSynthesis;
     const voice = engine.getVoices().find(candidate =>
@@ -429,7 +426,7 @@
       setStatus('正在本机生成韩语读音…', 'warn');
       const result = await pipe(`<ko>${clean}</ko>`, {
         speaker_embeddings: await readVoiceStyle(voice),
-        num_inference_steps: modelSteps(clean),
+        num_inference_steps: 5,
         speed
       });
       const blob = floatAudioToWavBlob(result.audio, result.sampling_rate || 44100);
