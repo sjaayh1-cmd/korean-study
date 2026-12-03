@@ -152,7 +152,7 @@ body.no-motion *,body.no-motion *:before,body.no-motion *:after{animation:none!i
 
 <section data-view="yonsei"><h2>延世韩国语学习进度</h2><p id="stats"></p><progress id="bar"></progress><small id="status"></small></section>
 <section id="course" data-view="yonsei"><h2>课程</h2><select id="unit" onchange="choose()"></select><select id="part" onchange="load()"></select><h3 id="topic"></h3><p id="position"></p><button id="card" onclick="flip()"></button><button onclick="move(-1)">上一张</button><button onclick="speak(current()[idx][0])">朗读</button><button onclick="move(1)">下一张</button><button onclick="mark()">已掌握 / 取消</button><button onclick="fav(current()[idx][0])">收藏</button><p id="markStatus"></p><label>韩语音色 <select id="voice"><option value="M1" selected>男声 M1</option><option value="M2">男声 M2</option><option value="M3">男声 M3</option><option value="M4">男声 M4</option><option value="M5">男声 M5</option><option value="F1">女声 F1</option><option value="F2">女声 F2</option><option value="F3">女声 F3</option><option value="F4">女声 F4</option><option value="F5">女声 F5</option></select></label><label>语速 <select id="rate"><option value=".7">慢速</option><option value=".9" selected>学习速度</option><option value="1">正常</option></select></label><p id="speechStatus" role="status">网页端离线语音：首次联网下载模型后，可在当前设备浏览器本地合成韩语读音。</p><button onclick="stopSpeech()">停止朗读</button><p class="meta">Android 与 Windows 使用同一套浏览器端语音模型，不依赖系统韩语音色、APK 或本机 API 服务。</p></section>
-<section id="lesson" data-view="yonsei"><h2>语法与原创情景例句</h2><div id="grammar"></div></section><section id="yonseiReading" data-view="yonsei"><h2>延世韩语分册阅读与练习</h2><p>原项目的六册学习库，包含分课阅读、对话材料和练习。</p><a href="./yonsei-library.html">打开六册学习库</a></section><section id="test" data-view="yonsei"><h2>随机课堂练习 · 5题</h2><button onclick="newQuiz()">重新抽题</button><button onclick="newQuiz(true)">复习错题</button><div id="quiz"></div><button class="primary" onclick="grade()">提交答案</button><p id="result"></p></section>
+<section id="lesson" data-view="yonsei"><h2>语法与原创情景例句</h2><div id="grammar"></div></section><section id="test" data-view="yonsei"><h2>随机课堂练习 · 5题</h2><button onclick="newQuiz()">重新抽题</button><button onclick="newQuiz(true)">复习错题</button><div id="quiz"></div><button class="primary" onclick="grade()">提交答案</button><p id="result"></p></section>
 <section id="dict" data-view="dictionary"><h2>韩汉词典</h2>
   <div class="dictionary-tabs"><button id="yonseiDictTab" class="active" onclick="switchDictionary('yonsei')">延世韩汉词典</button><button id="topikDictTab" onclick="switchDictionary('topik')">TOPIK 专用词库</button></div>
   <div id="yonseiDictionary"><input id="search" type="search" placeholder="输入韩语、中文释义或变形词（如：먹어요）" oninput="dictionary()"><button onclick="onlyFav=!onlyFav;dictionary()">切换生词本 / 全部</button><p class="meta">支持韩语↔中文双向搜索、常见敬语和动词变形。例如：谁的 → 누구의；初次见面 → 처음 뵙겠습니다；먹어요 → 먹다。</p><p id="dictstatus" aria-live="polite"></p><div id="entries"></div><button id="more" onclick="dictLimit+=60;dictionary(false)">显示更多</button><p>更多词汇：<a href="https://krdict.korean.go.kr/chn/mainAction" target="_blank" rel="noopener">韩国国立国语院韩语基础词典</a>（外部查询）</p></div>
@@ -227,7 +227,7 @@ body.no-motion *,body.no-motion *:before,body.no-motion *:after{animation:none!i
     <article class="mobile-guide-card">
       <h3>③ 语音引擎</h3>
       <ul><li>使用 Supertonic 3 浏览器端模型与 Transformers.js。</li><li>模型在当前设备本机运行，不把输入的韩语文本发送到语音 API。</li><li>使用适合 WASM 设备的 q8 denoiser 配置，兼顾 Android 内存与 Windows 浏览器兼容性。</li><li>支持 10 种预设音色，语速可在课程页面调整。</li></ul>
-      <p class="meta">语音包可从本站下载（如已发布），源模型发布于 Hugging Face；模型采用 OpenRAIL-M 许可，第三方运行库与模型的许可各自适用。</p>
+      <p class="meta">模型文件由 Hugging Face 首次下载；模型采用 OpenRAIL-M 许可，第三方运行库与模型的许可各自适用。</p>
     </article>
     <article class="mobile-guide-card">
       <h3>④ 离线资料与学习记录</h3>
@@ -464,4 +464,4 @@ renderProfile();
 const requestedView = location.hash.slice(1);
 const hasRequestedView = Array.from(document.querySelectorAll('[data-nav]')).some(button => button.dataset.nav === requestedView);
 showView(hasRequestedView ? requestedView : 'home');
-</script><script src="./browser-tts.js?v=6.2.6-r1" defer></script><script src="./pwa.js?v=6.2.6-r1" defer></script></body></html>
+</script><script src="./browser-tts.js?v=6.2.5-rollback" defer></script><script src="./pwa.js?v=6.2.5-rollback" defer></script></body></html>

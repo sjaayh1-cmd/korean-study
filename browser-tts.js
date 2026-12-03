@@ -269,63 +269,15 @@
     await Promise.all(keys.slice(0, keys.length - 160).map(key => cache.delete(key)));
   }
 
-  async function downloadSiteVoicePack() {
-    const base = new URL('./', location.href);
-    const [notice, manifest] = await Promise.all([
-      fetch(new URL('voice-pack-LICENSE.txt', base)), fetch(new URL('voice-pack-manifest.json', base))
-    ]);
-    if (notice.status === 404 || manifest.status === 404) return false;
-    if (![notice, manifest].every(response => response.ok)) {
-      throw new Error('网站语音包或模型许可文件尚未发布，请联系网站制作人');
-    }
-    const info = await manifest.json();
-    if (info.revision !== MODEL_REVISION || !Number.isSafeInteger(info.size) ||
-        info.size <= 0 || info.size > PACK_LIMIT || !Array.isArray(info.parts) ||
-        !info.parts.length || info.parts.length > 23 ||
-        info.parts.reduce((sum, part) => sum + part.size, 0) !== info.size) {
-      throw new Error('网站语音包清单无效');
-    }
-    const blobs = [];
-    let received = 0;
-    for (const [index, part] of info.parts.entries()) {
-      const name = 'part-' + String(index + 1).padStart(2, '0') + '.bin';
-      if (part.name !== name || !Number.isSafeInteger(part.size) || part.size <= 0 || part.size > 20 * 1024 * 1024) {
-        throw new Error('网站语音包分片清单无效');
-      }
-      const response = await fetch(new URL('voice-pack-' + name, base));
-      if (!response.ok) throw new Error('网站语音包第 ' + (index + 1) + ' 段下载失败（HTTP ' + response.status + '）');
-      const blob = await response.blob();
-      if (blob.size !== part.size) throw new Error('网站语音包分片大小不符，请重试');
-      const hash = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
-      const hex = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
-      if (hex !== part.sha256) throw new Error('网站语音包分片校验失败，请重试');
-      blobs.push(blob);
-      received += blob.size;
-      setProgress(received / info.size * 85);
-      setStatus('正在从本站下载语音包 · ' + Math.round(received / info.size * 100) + '%', 'warn');
-    }
-    await storePack(new Blob(blobs), percent => {
-      setProgress(85 + percent * 0.14);
-      setStatus('正在保存模型和音色…', 'warn');
-    });
-    return true;
-  }
-
   async function downloadOfflineVoice() {
     const button = byId('downloadTtsPack');
     if (button) button.disabled = true;
     try {
       setStatus('正在准备离线语音包。首次下载约 210 MB，请使用 Wi-Fi…', 'warn');
-      if (!await hasCachedVoicePack()) {
-        await requireKoreanOfflinePage();
-        await requestPersistentStorage();
-        await downloadSiteVoicePack();
-      }
       await ensurePipeline();
       setStatus('离线语音包已准备好。可关闭网络并点击课程/词典中的「朗读」测试。', 'ok');
     } catch (error) {
       console.error('[Korean TTS]', error);
-      setStatus('离线语音准备失败：' + (error?.message || error), 'warn');
     } finally {
       if (button) button.disabled = false;
     }
