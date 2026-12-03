@@ -270,9 +270,9 @@
   }
 
   async function downloadSiteVoicePack() {
-    const base = new URL('./voice-pack/', location.href);
+    const base = new URL('./', location.href);
     const [notice, manifest] = await Promise.all([
-      fetch(new URL('LICENSE.txt', base)), fetch(new URL('manifest.json', base))
+      fetch(new URL('voice-pack-LICENSE.txt', base)), fetch(new URL('voice-pack-manifest.json', base))
     ]);
     if (notice.status === 404 || manifest.status === 404) return false;
     if (![notice, manifest].every(response => response.ok)) {
@@ -292,7 +292,7 @@
       if (part.name !== name || !Number.isSafeInteger(part.size) || part.size <= 0 || part.size > 20 * 1024 * 1024) {
         throw new Error('网站语音包分片清单无效');
       }
-      const response = await fetch(new URL(name, base));
+      const response = await fetch(new URL('voice-pack-' + name, base));
       if (!response.ok) throw new Error('网站语音包第 ' + (index + 1) + ' 段下载失败（HTTP ' + response.status + '）');
       const blob = await response.blob();
       if (blob.size !== part.size) throw new Error('网站语音包分片大小不符，请重试');

@@ -1,8 +1,8 @@
-const SHELL_CACHE = 'korean-study-v62-shell-7';
+const SHELL_CACHE = 'korean-study-v62-shell-8';
 const RUNTIME_CACHE = 'korean-study-v62-runtime-2';
 const APP_SHELL = [
   './', './index.html', './topik-vocabulary.html',
-  './extra-learning.html', './topik-library/index.html', './manifest.webmanifest', './pwa.js?v=6.2.6', './browser-tts.js?v=6.2.6'
+  './extra-learning.html', './yonsei-library.html', './manifest.webmanifest', './pwa.js?v=6.2.6-r1', './browser-tts.js?v=6.2.6-r1'
 ];
 const CACHEABLE_EXTERNAL = url =>
   url.hostname === 'cdn.jsdelivr.net' ||
@@ -68,7 +68,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.pathname.includes('/api/') || url.pathname.includes('/voice-pack/')) return;
+  if (url.pathname.includes('/api/') || url.pathname.slice(url.pathname.lastIndexOf('/') + 1).startsWith('voice-pack-')) return;
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
