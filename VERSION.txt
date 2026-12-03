@@ -1,0 +1,3 @@
+Korean Study Center
+Version: 6.2
+Build: Browser-only offline TTS (Transformers.js + Supertonic 3 ONNX)

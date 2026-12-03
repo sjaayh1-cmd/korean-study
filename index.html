@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>韩语学习中心 V5.2 · 双体系版</title><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#9b7cf5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="韩语学习中心"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon-192.png"><title>韩语学习中心 V6.1 · Android 离线学习版</title><style>
 :root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--blue:#0071e3}body.dark{--bg:#111;--card:#222;--ink:#eee}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}main{max-width:920px;margin:auto;padding:20px 16px 100px}header,section{background:var(--card);border-radius:24px;padding:22px;margin:16px 0}header{background:linear-gradient(130deg,#d9eaff,#e9dfff);color:#172c50}h1{font-size:36px;margin:8px 0}button,select,input{font:inherit;border:1px solid #aaa6;border-radius:12px;padding:10px;margin:4px;background:var(--card);color:var(--ink)}button{cursor:pointer}button.primary{background:var(--blue);color:white;border:0}nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:center;padding:8px;box-shadow:0 -4px 24px #0001}nav button{font-size:14px}#card{font-size:32px;width:100%;min-height:120px}label{display:block;padding:6px}small{opacity:.75}progress{width:100%;accent-color:var(--blue)}.item{border-bottom:1px solid #8883;padding:12px 0}.ko{font-size:22px;font-weight:600}.item .meta{display:block;line-height:1.6;margin:4px 0 8px}.item button{margin-right:8px}a{color:var(--blue)}svg{width:100%;height:100px}input[type=search]{width:95%}
 
 :root{--glass:rgba(255,255,255,.82)}body.dark{--glass:rgba(32,34,43,.88);--bg:#10111a}body{background-image:radial-gradient(ellipse at 10% 10%,#87bfff35,transparent 58%),radial-gradient(ellipse at 85% 25%,#b39bff40,transparent 50%);background-attachment:fixed}body:before{content:'';position:fixed;inset:-15%;z-index:-1;background:radial-gradient(ellipse at 30% 30%,#84b9f94a,transparent 45%),radial-gradient(ellipse at 70% 70%,#b5a0ff4a,transparent 45%);animation:drift 15s ease-in-out infinite alternate;pointer-events:none} @keyframes drift{to{transform:translate(7%,5%) scale(1.08)}}header,section,nav{background:var(--glass);backdrop-filter:blur(16px);border:1px solid #ffffff33;box-shadow:0 8px 32px #44669912}header{background:linear-gradient(130deg,#d9eaffdd,#e9dfffdd)}section{scroll-margin:15px;animation:rise .36s ease both} @keyframes rise{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}button{transition:transform .15s,background .2s}button:active{transform:scale(.96)}#card{background:linear-gradient(140deg,#a6c9ff44,#ad9dfc33);border-color:#8ca5db55;overflow-wrap:anywhere}#card.turn{animation:turn .35s ease}@keyframes turn{0%{transform:perspective(700px) rotateY(-85deg);opacity:.25}100%{transform:perspective(700px) rotateY(0);opacity:1}}.ok{border-radius:12px;background:#1da76a20}.bad{border-radius:12px;background:#ef444420}.bad.flash{animation:shake .28s ease}@keyframes shake{25%,75%{transform:translateX(3px)}50%{transform:translateX(-3px)}}.wave{display:flex;align-items:center;justify-content:center;gap:5px;height:45px}.wave i{height:7px;width:5px;border-radius:5px;background:#5888ec}.wave.play i{animation:wave .7s alternate infinite ease-in-out}.wave i:nth-child(2n){animation-delay:-.3s!important}.wave i:nth-child(3n){animation-delay:-.5s!important}@keyframes wave{to{height:34px}}audio{width:100%}#track{max-width:100%;width:100%}nav{flex-wrap:wrap;z-index:3}main{padding-bottom:130px}.meta{display:block;font-size:12px;opacity:.75}.no-motion *, .no-motion:before{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*,body:before{animation:none!important;transition:none!important}}@media(max-width:480px){h1{font-size:28px}section,header{padding:16px}nav button{padding:8px;font-size:12px;margin:2px}main{padding:10px 10px 120px}#card{font-size:26px}}
@@ -82,19 +82,41 @@ body.no-motion *,body.no-motion *:before,body.no-motion *:after{animation:none!i
 }
 @media(max-width:390px){.hero-copy{max-width:78%}.hero-korean{font-size:27px}.topik-grid{grid-template-columns:1fr}.quick-card small{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style><main><header class="hero" data-view="home">
+
+.mobile-install-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.mobile-install-row button{min-height:44px}
+.mobile-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.mobile-guide-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px;min-width:0}
+.mobile-guide-card h3{margin:4px 0 8px;color:var(--deep)}
+.mobile-guide-card p,.mobile-guide-card li{line-height:1.65}
+.mobile-guide-card ol{padding-left:20px}
+.mobile-status{padding:12px 14px;border-radius:14px;background:#8c72e91a;border:1px solid #9b7cf533;margin:12px 0}
+.mobile-status[data-state="ok"]{background:#1da76a18;border-color:#1da76a55}
+.mobile-status[data-state="warn"]{background:#e5a32918;border-color:#e5a32955}
+.mobile-guide-card a{overflow-wrap:anywhere}
+@media(max-width:600px){.mobile-guide-grid{grid-template-columns:1fr}.mobile-guide-card{padding:13px}main{padding:10px 10px 135px}header.hero{min-height:320px;padding:20px}.hero-copy{max-width:100%}.hero-actions{display:flex;flex-wrap:wrap}.hero-actions button{flex:1 1 145px}.app-nav{justify-content:space-around}.app-nav button{min-width:0;padding:7px 8px;font-size:11px}}
+
+.tts-pack-panel{margin:16px 0;padding:18px;border:1px solid #9b7cf544;border-radius:20px;background:linear-gradient(135deg,#fff9ff,#f4f5ff)}
+.tts-pack-panel h3{margin:0 0 8px;color:var(--deep)}
+.tts-pack-panel p{line-height:1.65}
+#ttsPackProgress{accent-color:#8c72e9}
+#ttsPackStatus{overflow-wrap:anywhere}
+@media(max-width:600px){.tts-pack-panel{padding:14px}.tts-pack-panel .mobile-install-row button{flex:1 1 100%}}
+</style></head><body><main><header class="hero" data-view="home">
   <div class="hero-tools">
     <button onclick="document.body.classList.toggle('dark');state.dark=document.body.classList.contains('dark');save()">☾ 外观</button>
     <button id="motion" onclick="toggleMotion()">关闭动画</button>
   </div>
   <div class="hero-copy">
-    <span class="version-pill">✦ 韩语学习中心 · V5.2</span>
+    <span class="version-pill">✦ 韩语学习中心 · V6.2</span>
     <p class="hero-korean">안녕하세요! <span>♡</span></p>
     <h1>欢迎来到韩语学习中心</h1>
     <p class="hero-sub">延世韩国语 × TOPIK 考级 × 韩汉词典</p>
     <div class="hero-actions">
       <button class="primary" onclick="showView('yonsei')">进入延世课程　›</button>
       <button class="secondary" onclick="showView('topik')">进入 TOPIK 备考　›</button>
+      <button class="secondary" onclick="showView('mobile')">下载离线语音包　↓</button>
+      <button id="installPwaHero" class="secondary" type="button" onclick="installKoreanPwa()" hidden>安装到手机桌面</button>
     </div>
     <div class="mascot-bubble">今天也一起学韩语吧！<span> 파이팅 ♡</span></div>
   </div>
@@ -127,7 +149,7 @@ body.no-motion *,body.no-motion *:before,body.no-motion *:after{animation:none!i
 </section>
 
 <section data-view="yonsei"><h2>延世韩国语学习进度</h2><p id="stats"></p><progress id="bar"></progress><small id="status"></small></section>
-<section id="course" data-view="yonsei"><h2>课程</h2><select id="unit" onchange="choose()"></select><select id="part" onchange="load()"></select><h3 id="topic"></h3><p id="position"></p><button id="card" onclick="flip()"></button><button onclick="move(-1)">上一张</button><button onclick="speak(current()[idx][0])">朗读</button><button onclick="move(1)">下一张</button><button onclick="mark()">已掌握 / 取消</button><button onclick="fav(current()[idx][0])">收藏</button><p id="markStatus"></p><label>韩语音色 <select id="voice"></select></label><label>语速 <select id="rate"><option value=".7">慢速</option><option value=".9" selected>学习速度</option><option value="1">正常</option></select></label><p id="speechStatus"></p><button onclick="stopSpeech()">停止朗读</button></section>
+<section id="course" data-view="yonsei"><h2>课程</h2><select id="unit" onchange="choose()"></select><select id="part" onchange="load()"></select><h3 id="topic"></h3><p id="position"></p><button id="card" onclick="flip()"></button><button onclick="move(-1)">上一张</button><button onclick="speak(current()[idx][0])">朗读</button><button onclick="move(1)">下一张</button><button onclick="mark()">已掌握 / 取消</button><button onclick="fav(current()[idx][0])">收藏</button><p id="markStatus"></p><label>韩语音色 <select id="voice"><option value="M1" selected>男声 M1</option><option value="M2">男声 M2</option><option value="M3">男声 M3</option><option value="M4">男声 M4</option><option value="M5">男声 M5</option><option value="F1">女声 F1</option><option value="F2">女声 F2</option><option value="F3">女声 F3</option><option value="F4">女声 F4</option><option value="F5">女声 F5</option></select></label><label>语速 <select id="rate"><option value=".7">慢速</option><option value=".9" selected>学习速度</option><option value="1">正常</option></select></label><p id="speechStatus" role="status">网页端离线语音：首次联网下载模型后，可在当前设备浏览器本地合成韩语读音。</p><button onclick="stopSpeech()">停止朗读</button><p class="meta">Android 与 Windows 使用同一套浏览器端语音模型，不依赖系统韩语音色、APK 或本机 API 服务。</p></section>
 <section id="lesson" data-view="yonsei"><h2>语法与原创情景例句</h2><div id="grammar"></div></section><section id="test" data-view="yonsei"><h2>随机课堂练习 · 5题</h2><button onclick="newQuiz()">重新抽题</button><button onclick="newQuiz(true)">复习错题</button><div id="quiz"></div><button class="primary" onclick="grade()">提交答案</button><p id="result"></p></section>
 <section id="dict" data-view="dictionary"><h2>韩汉词典</h2>
   <div class="dictionary-tabs"><button id="yonseiDictTab" class="active" onclick="switchDictionary('yonsei')">延世韩汉词典</button><button id="topikDictTab" onclick="switchDictionary('topik')">TOPIK 专用词库</button></div>
@@ -147,13 +169,14 @@ body.no-motion *,body.no-motion *:before,body.no-motion *:after{animation:none!i
       <option value="TOPIK II · 6级">TOPIK II · 6级</option>
     </select>
   </div>
-  <div class="topik-grid">
-    <article class="topik-module"><span>🔤</span><h3>考级词汇</h3><p>按 TOPIK 等级整理的专用词库</p><small>等待导入 TOPIK 专用资料</small></article>
-    <article class="topik-module"><span>🧩</span><h3>考级语法</h3><p>语法辨析与常见考点</p><small>等待导入 TOPIK 专用资料</small></article>
-    <article class="topik-module"><span>🎧</span><h3>听力专项</h3><p>按题型练习听力理解</p><small>等待导入题目与音频</small></article>
-    <article class="topik-module"><span>📖</span><h3>阅读专项</h3><p>词汇、句子与篇章阅读</p><small>等待导入 TOPIK 阅读材料</small></article>
-    <article class="topik-module"><span>✍️</span><h3>写作专项</h3><p>写作结构、表达与练习</p><small>等待导入写作题目与评分标准</small></article>
-    <article class="topik-module"><span>📝</span><h3>模拟考试</h3><p>整套试卷与计时训练</p><small>等待导入授权试题</small></article>
+  <div class="topik-library-shell" style="background:var(--surface);border:1px solid #ffffffaa;border-radius:20px;padding:10px;margin-bottom:14px;box-shadow:0 8px 22px rgba(90,61,130,.08)">
+    <div style="padding:12px 14px 16px"><strong>TOPIK 专用词库 · 10,659 条来源记录</strong><p style="margin:6px 0 0;opacity:.72">整合 NIKL/TOPIK 合并词表与 TOPIK PDF 整理词表，保留来源标签，可按来源、等级、词性与关键词筛选。朗读按钮调用本机离线语音模型。</p></div>
+    <iframe src="topik-vocabulary.html" title="TOPIK 专用词库" loading="lazy" style="display:block;width:100%;height:850px;border:0;border-radius:14px;background:#f7f3e9"></iframe>
+  </div>
+  <div class="topik-library-shell" style="background:var(--surface);border:1px solid #ffffffaa;border-radius:20px;padding:10px;box-shadow:0 8px 22px rgba(90,61,130,.08)">
+    <div style="padding:12px 14px 16px"><strong>延世六册 · TOPIK 完整学习库</strong><p style="margin:6px 0 0;opacity:.72">已整合你后来提供的离线课程文件：六册、60课、课内练习与逐册综合测试。此处的课程练习不冒充官方 TOPIK 真题。</p></div>
+    <iframe src="topik-library/index.html" title="延世六册 TOPIK 学习库" loading="lazy" style="display:block;width:100%;height:1500px;border:0;border-radius:14px;background:#f7f3e9"></iframe>
+    <p style="padding:8px 14px;margin:0;font-size:12px;opacity:.7">课程学习记录由嵌入式学习库独立保存；原有 V5.2 TOPIK 成绩记录仍保留在下方。</p>
   </div>
   <div class="topik-record">
     <div><span class="eyebrow">MY TOPIK RECORD</span><h3>独立备考记录</h3><p>这里只记录你自己的 TOPIK 学习，不会计入延世课程进度。</p></div>
@@ -162,6 +185,45 @@ body.no-motion *,body.no-motion *:before,body.no-motion *:after{animation:none!i
     <p id="topikNotice" class="notice-line" aria-live="polite">说明：目前尚未导入 TOPIK 专用题库，因此这里先建立独立专区与记录功能，不会拿延世词汇或练习冒充 TOPIK 真题。</p>
   </div>
 </section>
+<section id="extras" data-view="extras" class="topik-workspace">
+  <div class="section-heading"><div><span class="eyebrow">SPEAKING & DAILY KOREAN</span><h2>发音与生活会话</h2><p>整合新项目的韩文字母发音提示与韩国生活场景短句。</p></div><span class="big-icon">🔊</span></div>
+  <iframe src="extra-learning.html" title="韩语发音与生活会话" loading="lazy" style="display:block;width:100%;height:1450px;border:0;border-radius:20px;background:#f7f3e9"></iframe>
+</section>
+
+<section id="mobile" data-view="mobile" class="topik-workspace">
+  <div class="section-heading"><div><span class="eyebrow">OFFLINE VOICE · WEB RUNTIME</span><h2>离线语音与资料</h2><p>Android 与 Windows 浏览器共用同一套网页语音引擎。首次联网下载一次，之后不需要 APK、桌面程序或其他安装软件。</p></div><span class="big-icon">🔊</span></div>
+  <div id="pwaStatus" class="mobile-status" role="status" data-state="warn">正在检查离线网页缓存状态…</div>
+  <article class="mobile-guide-card tts-pack-panel">
+    <h3>① 一键下载韩语离线语音包</h3>
+    <p>首次下载约 210 MB（因模型版本与浏览器缓存可能略有变化），建议使用 Wi-Fi 并保持页面打开。模型会保存在当前浏览器的本地缓存中。</p>
+    <div class="mobile-install-row">
+      <button id="downloadTtsPack" class="pink-button" type="button" onclick="downloadOfflineVoice()">下载离线语音包</button>
+      <button type="button" onclick="prepareOfflineLearning()">准备离线网页</button>
+      <button type="button" onclick="testAndroidSpeech()">试听韩语发音</button>
+    </div>
+    <progress id="ttsPackProgress" max="100" value="0" hidden style="width:100%;height:12px;margin:12px 0"></progress>
+    <p id="ttsPackStatus" class="mobile-status" role="status" data-state="warn">尚未确认语音模型。点击上方按钮开始首次下载；下载成功后会自动保存在本机浏览器。</p>
+    <p class="meta">语音模型、运行时和已生成的短句读音会分别缓存。每台设备、每个浏览器需要各自下载一次；不要清除本站点数据。</p>
+  </article>
+  <div class="mobile-guide-grid">
+    <article class="mobile-guide-card">
+      <h3>② 之后如何使用</h3>
+      <ol><li>首次联网时点击「下载离线语音包」，等待状态显示已准备。</li><li>回到延世课程或词典，点击任意韩语词条旁的「朗读」。</li><li>首次生成的短词读音会保存在本地；再次播放可直接读取缓存。</li><li>以后断开网络，重新打开已访问过的网站即可继续使用已缓存的页面和语音模型。</li></ol>
+    </article>
+    <article class="mobile-guide-card">
+      <h3>③ 语音引擎</h3>
+      <ul><li>使用 Supertonic 3 浏览器端模型与 Transformers.js。</li><li>模型在当前设备本机运行，不把输入的韩语文本发送到语音 API。</li><li>使用适合 WASM 设备的 q8 denoiser 配置，兼顾 Android 内存与 Windows 浏览器兼容性。</li><li>支持 10 种预设音色，语速可在课程页面调整。</li></ul>
+      <p class="meta">模型文件由 Hugging Face 首次下载；模型采用 OpenRAIL-M 许可，第三方运行库与模型的许可各自适用。</p>
+    </article>
+    <article class="mobile-guide-card">
+      <h3>④ 离线资料与学习记录</h3>
+      <ul><li>Service Worker 缓存首页、课程、词典与 TOPIK 页面。</li><li>模型和 WASM 运行文件保存在浏览器 Cache Storage。</li><li>可申请浏览器持久化存储，降低系统自动清理缓存的风险。</li><li>延世与 TOPIK 的学习记录仍分别保存在当前设备浏览器中。</li></ul>
+      <p class="meta">电脑和手机是不同设备，语音模型与学习记录都需要分别准备；目前不会自动跨设备同步。</p>
+    </article>
+  </div>
+  <p class="notice-line">需要通过 HTTPS 网站访问（GitHub Pages 已支持 HTTPS）。PWA 添加到桌面是可选项，不是离线发音的前置条件。浏览器若清理本站点数据，模型可能需要重新下载。</p>
+</section>
+
 <section id="profile" data-view="profile" class="profile-workspace">
   <span class="eyebrow">PERSONAL STUDY SPACE</span><h2>我的学习中心</h2><p>这里汇总两套学习体系，但各自数据独立保存。</p>
   <div class="profile-grid">
@@ -171,11 +233,13 @@ body.no-motion *,body.no-motion *:before,body.no-motion *:after{animation:none!i
   <p class="notice-line">提示：目前数据保存在当前浏览器本地。若要手机和电脑同步，之后还需要账号与云端数据库。</p>
 </section>
 
-<section data-view="dictionary"><h2>词库来源与授权</h2><p>词汇数据来源：Open Yonsei Korean Vocabulary contributors，v0.1.0。本网站使用其六册韩中词汇数据（原始数据 4,445 条），另补充 6 条常用问候与疑问表达；已对“누구、누구의、처음 뵙겠습니다”等条目的中文释义作了校正，并增加检索别名和变形词搜索。数据按 CC BY-SA 3.0 署名-相同方式共享许可提供；分享修改后的词库时请保留署名并遵守相同方式共享。<a href="https://github.com/Amulopapa67/open-yonsei-korean-vocabulary">查看原始项目</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">查看 CC BY-SA 3.0 许可</a>。原始词条的复核等级会保留；“建议复核”不等于已确认错误。</p><details><summary>许可及来源原文</summary><pre id="notices" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details></section><small>V5.2 · 延世韩国语与 TOPIK 独立分区。学习记录保存在当前浏览器；跨设备同步需另行接入云端。</small></main><nav class="app-nav" aria-label="主导航">
+<section data-view="dictionary"><h2>词库来源与授权</h2><p>词汇数据来源：Open Yonsei Korean Vocabulary contributors，v0.1.0。本网站使用其六册韩中词汇数据（原始数据 4,445 条），另补充 6 条常用问候与疑问表达；已对“누구、누구의、처음 뵙겠습니다”等条目的中文释义作了校正，并增加检索别名和变形词搜索。数据按 CC BY-SA 3.0 署名-相同方式共享许可提供；分享修改后的词库时请保留署名并遵守相同方式共享。<a href="https://github.com/Amulopapa67/open-yonsei-korean-vocabulary">查看原始项目</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">查看 CC BY-SA 3.0 许可</a>。原始词条的复核等级会保留；“建议复核”不等于已确认错误。</p><details><summary>许可及来源原文</summary><pre id="notices" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details></section><small>V6.1 · 延世韩国语与 TOPIK 独立分区 · Windows / Android 离线学习。学习记录保存在当前浏览器；跨设备同步需另行接入云端。</small></main><nav class="app-nav" aria-label="主导航">
   <button class="active" data-nav="home" onclick="showView('home')"><span>⌂</span>首页</button>
   <button data-nav="yonsei" onclick="showView('yonsei')"><span>📚</span>延世</button>
   <button data-nav="topik" onclick="showView('topik')"><span>🏅</span>TOPIK</button>
   <button data-nav="dictionary" onclick="showView('dictionary')"><span>🔎</span>词典</button>
+  <button data-nav="extras" onclick="showView('extras')"><span>🔊</span>会话</button>
+  <button data-nav="mobile" onclick="showView('mobile')"><span>📱</span>手机</button>
   <button data-nav="profile" onclick="showView('profile')"><span>♡</span>我的</button>
 </nav><script>
 const data=[{"title": "姓名", "words": [["이름", "名字"], ["저", "我（谦称）"], ["학생", "学生"], ["선생님", "老师"], ["안녕하세요", "您好"]], "grammar": "입니다 / 은/는", "explain": "名词后接입니다表示是；有收音用은，无收音用는。", "example": ["저는 학생입니다.", "我是学生。"]}, {"title": "国籍", "words": [["한국", "韩国"], ["중국", "中国"], ["일본", "日本"], ["미국", "美国"], ["사람", "人"]], "grammar": "입니까?", "explain": "名词后接입니까?构成正式疑问句。", "example": ["중국 사람입니까?", "是中国人吗？"]}, {"title": "职业", "words": [["회사원", "公司职员"], ["의사", "医生"], ["기자", "记者"], ["간호사", "护士"], ["직업", "职业"]], "grammar": "이/가 아니다", "explain": "有收音用이，无收音用가，后接아닙니다表示不是。", "example": ["저는 의사가 아닙니다.", "我不是医生。"]}, {"title": "问候", "words": [["감사합니다", "谢谢"], ["반갑습니다", "很高兴认识您"], ["만나다", "见面"], ["네", "是的"], ["아니요", "不"]], "grammar": "-(스)ㅂ니다 / -(스)ㅂ니까", "explain": "正式敬语：有收音通常接습니다，无收音接ㅂ니다。", "example": ["만나서 반갑습니다.", "很高兴认识您。"]}, {"title": "物品", "words": [["책", "书"], ["교과서", "课本"], ["연필", "铅笔"], ["가방", "书包"], ["공책", "笔记本"]], "grammar": "이/가 / 이·그·저", "explain": "主语助词有收音用이；无收音用가。이、그、저表示这、那、远处的那。", "example": ["이것이 책입니다.", "这是书。"]}, {"title": "教室", "words": [["지도", "地图"], ["책상", "书桌"], ["의자", "椅子"], ["칠판", "黑板"], ["창문", "窗户"]], "grammar": "도 / 있다 / 없다", "explain": "도表示也；있다和없다表示有或没有。", "example": ["교실에 지도도 있습니다.", "教室里也有地图。"]}, {"title": "校园位置", "words": [["은행", "银行"], ["도서관", "图书馆"], ["앞", "前面"], ["뒤", "后面"], ["옆", "旁边"]], "grammar": "에", "explain": "表示存在的位置。", "example": ["은행은 학교 옆에 있습니다.", "银行在学校旁边。"]}, {"title": "住址", "words": [["집", "家"], ["학교", "学校"], ["공원", "公园"], ["병원", "医院"], ["시장", "市场"]], "grammar": "하고", "explain": "连接名词，表示和。", "example": ["집 근처에 공원하고 시장이 있습니다.", "家附近有公园和市场。"]}, {"title": "日常动作", "words": [["보다", "看"], ["읽다", "读"], ["쓰다", "写"], ["사진", "照片"], ["공부하다", "学习"]], "grammar": "을/를", "explain": "宾语助词，有收音用을，无收音用를。", "example": ["책을 읽습니다.", "读书。"]}, {"title": "家人", "words": [["아버지", "父亲"], ["어머니", "母亲"], ["부모님", "父母"], ["형", "哥哥（男性称）"], ["동생", "弟弟或妹妹"]], "grammar": "-(으)시-", "explain": "表示对主语的尊敬。", "example": ["어머니는 집에 계십니다.", "母亲在家。"]}, {"title": "家乡", "words": [["고향", "故乡"], ["공기", "空气"], ["조용하다", "安静"], ["깨끗하다", "干净"], ["좋다", "好"]], "grammar": "-고", "explain": "连接并列的性质或动作。", "example": ["고향은 조용하고 깨끗합니다.", "故乡安静又干净。"]}, {"title": "朋友", "words": [["친구", "朋友"], ["대학교", "大学"], ["경제학", "经济学"], ["전공", "专业"], ["한국어", "韩语"]], "grammar": "에서", "explain": "表示动作发生的地点。", "example": ["학교에서 한국어를 공부합니다.", "在学校学习韩语。"]}, {"title": "去餐厅", "words": [["식당", "餐厅"], ["가다", "去"], ["오다", "来"], ["메뉴", "菜单"], ["자리", "座位"]], "grammar": "에 가다 / -(으)ㄹ까요 / -(으)ㅂ시다", "explain": "表示目的地、提议和共同做某事。", "example": ["같이 식당에 갑시다.", "一起去餐厅吧。"]}, {"title": "食物口味", "words": [["음식", "食物"], ["맵다", "辣"], ["달다", "甜"], ["짜다", "咸"], ["맛있다", "好吃"]], "grammar": "-지 않다 / 무슨 / ㄹ不规则", "explain": "否定用지 않다；무슨表示什么；部分ㄹ词干在ㄴ、ㅂ、ㅅ前脱落。", "example": ["이 음식은 맵지 않습니다.", "这道菜不辣。"]}, {"title": "选菜", "words": [["불고기", "烤肉"], ["비빔밥", "拌饭"], ["김치", "泡菜"], ["냉면", "冷面"], ["먹다", "吃"]], "grammar": "-고 싶다 / -겠-", "explain": "表示愿望或意愿。", "example": ["비빔밥을 먹고 싶습니다.", "我想吃拌饭。"]}, {"title": "点餐", "words": [["물", "水"], ["잔", "杯"], ["그릇", "碗"], ["하나", "一"], ["둘", "二"]], "grammar": "-(으)십시오 / -(으)ㄹ까요", "explain": "正式请求或询问意愿。", "example": ["물 한 잔 주십시오.", "请给我一杯水。"]}, {"title": "时间", "words": [["시", "点"], ["분", "分钟"], ["지금", "现在"], ["반", "半"], ["시간", "时间"]], "grammar": "까지 / -아요·어요", "explain": "까지表示到；아요/어요是日常礼貌句尾。", "example": ["세 시까지 공부해요.", "学习到三点。"]}, {"title": "日期", "words": [["오늘", "今天"], ["내일", "明天"], ["월요일", "星期一"], ["요일", "星期"], ["날짜", "日期"]], "grammar": "-지요? / -(으)세요", "explain": "确认语气及尊敬的请求。", "example": ["오늘은 월요일이지요?", "今天是星期一吧？"]}, {"title": "作息", "words": [["일어나다", "起床"], ["자다", "睡觉"], ["씻다", "洗漱"], ["아침", "早晨"], ["저녁", "晚上"]], "grammar": "에 / 부터~까지 / -고", "explain": "时间点用에，起止用부터和까지。", "example": ["일곱 시에 일어나요.", "七点起床。"]}, {"title": "过去", "words": [["어제", "昨天"], ["지난주", "上周"], ["만나다", "见面"], ["돕다", "帮助"], ["쉬다", "休息"]], "grammar": "-았/었- / ㅂ不规则", "explain": "表示过去；部分ㅂ词干遇元音变为우或오。", "example": ["어제 친구를 만났어요.", "昨天见了朋友。"]}, {"title": "商店", "words": [["가게", "商店"], ["백화점", "百货商店"], ["서점", "书店"], ["선물", "礼物"], ["사다", "买"]], "grammar": "-(으)러 가다 / 과·와", "explain": "表示去做某事；과/와连接名词。", "example": ["책을 사러 서점에 가요.", "去书店买书。"]}, {"title": "质量", "words": [["크다", "大"], ["작다", "小"], ["비싸다", "贵"], ["싸다", "便宜"], ["파랗다", "蓝色"]], "grammar": "-지만 / -(으)ㄴ / ㅎ不规则", "explain": "表示转折；形容词定语用-(으)ㄴ；파랗다变파란。", "example": ["작지만 예뻐요.", "虽小但漂亮。"]}, {"title": "价格", "words": [["얼마", "多少"], ["돈", "钱"], ["원", "韩元"], ["개", "个"], ["가격", "价格"]], "grammar": "-아/어 주다 / 量词", "explain": "表示为别人做事；数词后接量词。", "example": ["두 개 주세요.", "请给我两个。"]}, {"title": "礼物", "words": [["꽃", "花"], ["시계", "钟表"], ["옷", "衣服"], ["주다", "给"], ["깎다", "降价"]], "grammar": "에게 / -(으)ㄴ·는·(으)ㄹ", "explain": "에게表示对象；动词定语可表示过去、现在、将来。", "example": ["친구에게 꽃을 줘요.", "给朋友送花。"]}, {"title": "问路", "words": [["길", "路"], ["오른쪽", "右边"], ["왼쪽", "左边"], ["직진", "直行"], ["건너다", "穿过"]], "grammar": "-(으)로 / -아서·어서", "explain": "表示方向及动作先后。", "example": ["오른쪽으로 가세요.", "请往右走。"]}, {"title": "交通工具", "words": [["버스", "公交车"], ["지하철", "地铁"], ["택시", "出租车"], ["기차", "火车"], ["걸리다", "花费时间"]], "grammar": "-(으)로 / 에서~까지 / -아서·어서", "explain": "表示交通方式、起止地点及原因。", "example": ["지하철로 학교에 가요.", "坐地铁去学校。"]}, {"title": "乘车", "words": [["타다", "乘坐"], ["내리다", "下车"], ["갈아타다", "换乘"], ["정류장", "车站"], ["조심하다", "小心"]], "grammar": "-(으)니까 / -지 말다", "explain": "表示原因及禁止。", "example": ["여기에서 내리지 마세요.", "请不要在这里下车。"]}, {"title": "出租车", "words": [["기사", "司机"], ["세우다", "停下"], ["듣다", "听"], ["빠르다", "快"], ["목적지", "目的地"]], "grammar": "ㄷ / 르不规则", "explain": "部分ㄷ遇元音变ㄹ；빠르다变빨라요。", "example": ["여기에서 세워 주세요.", "请在这里停车。"]}, {"title": "号码", "words": [["전화번호", "电话号码"], ["휴대전화", "手机"], ["번호", "号码"], ["알다", "知道"], ["가르치다", "教"]], "grammar": "-(으)ㄹ게요 / (이)나", "explain": "表示说话者承诺；이나/나表示选择。", "example": ["제가 전화할게요.", "我会打电话。"]}, {"title": "打电话", "words": [["전화", "电话"], ["여보세요", "喂"], ["걸다", "拨打"], ["받다", "接收"], ["통화", "通话"]], "grammar": "-는데요 / -(으)ㄴ데요", "explain": "用于交代背景或委婉说明。", "example": ["지금 통화 중인데요.", "现在正在通话。"]}, {"title": "约定", "words": [["약속", "约定"], ["늦다", "迟到"], ["기다리다", "等待"], ["연락", "联系"], ["장소", "地点"]], "grammar": "에게서 / -(으)면", "explain": "表示来自某人及条件。", "example": ["늦으면 연락하세요.", "如果迟到请联系。"]}, {"title": "转接", "words": [["바꾸다", "换"], ["잠깐", "稍等"], ["메시지", "消息"], ["전하다", "转达"], ["다시", "再次"]], "grammar": "-(으)ㄹ 거예요 / 만", "explain": "表示计划或推测；만表示仅仅。", "example": ["다시 전화할 거예요.", "我会再打电话。"]}, {"title": "季节", "words": [["봄", "春天"], ["여름", "夏天"], ["가을", "秋天"], ["겨울", "冬天"], ["계절", "季节"]], "grammar": "-는데 / -(으)ㄴ데 / -(으)ㄹ 수 있다", "explain": "交代背景及表示能力。", "example": ["겨울에는 스키를 탈 수 있어요.", "冬天可以滑雪。"]}, {"title": "天气", "words": [["날씨", "天气"], ["비", "雨"], ["눈", "雪"], ["흐리다", "阴"], ["맑다", "晴"]], "grammar": "-(으)ㄴ 후에 / -겠-", "explain": "表示之后及推测。", "example": ["비가 온 후에 맑아지겠어요.", "下雨后可能转晴。"]}, {"title": "比较", "words": [["따뜻하다", "温暖"], ["춥다", "冷"], ["덥다", "热"], ["시원하다", "凉爽"], ["기온", "气温"]], "grammar": "보다 / -(으)ㄹ 것 같다", "explain": "表示比较及推测。", "example": ["내일은 오늘보다 따뜻할 것 같아요.", "明天可能比今天暖和。"]}, {"title": "活动", "words": [["운동", "运动"], ["수영", "游泳"], ["등산", "登山"], ["산책", "散步"], ["달리기", "跑步"]], "grammar": "-는군요 / -고 있다", "explain": "表示感叹及正在进行。", "example": ["친구가 운동하고 있어요.", "朋友正在运动。"]}, {"title": "假期计划", "words": [["휴일", "休息日"], ["방학", "假期"], ["여행", "旅行"], ["계획", "计划"], ["바다", "大海"]], "grammar": "-(으)려고 하다 / 동안", "explain": "表示打算及持续期间。", "example": ["방학 동안 여행하려고 해요.", "打算假期去旅行。"]}, {"title": "兴趣", "words": [["취미", "爱好"], ["음악", "音乐"], ["독서", "阅读"], ["요리", "烹饪"], ["그림", "画"]], "grammar": "-(으)ㄹ 때 / 중에서 제일", "explain": "表示在某时及其中最。", "example": ["시간이 있을 때 책을 읽어요.", "有时间时读书。"]}, {"title": "电影", "words": [["영화", "电影"], ["극장", "电影院"], ["배우", "演员"], ["자주", "经常"], ["표", "票"]], "grammar": "에~쯤 / 못", "explain": "表示大约时间及不能。", "example": ["오늘은 영화를 못 봐요.", "今天不能看电影。"]}, {"title": "周末", "words": [["주말", "周末"], ["축구", "足球"], ["농구", "篮球"], ["테니스", "网球"], ["휴식", "休息"]], "grammar": "-기 전에 / -지 못하다", "explain": "表示做某事之前及不能。", "example": ["자기 전에 책을 읽어요.", "睡觉前读书。"]}], names=['问候','学校和家','家人和朋友','饮食','一天的生活','购物','交通','电话','天气和季节','节假日'];
@@ -333,12 +397,7 @@ function dictionary(reset=true){
   }
 }
 let localFiles=[],objectUrl=null;const player=$('player');function setTrack(){if(objectUrl)URL.revokeObjectURL(objectUrl);let f=localFiles[Number($('track').value)];if(!f)return;objectUrl=URL.createObjectURL(f);player.src=objectUrl;player.playbackRate=Number($('speed').value);$('audioStatus').textContent=f.name} $('files').onchange=()=>{localFiles=Array.from($('files').files).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));$('track').replaceChildren();localFiles.forEach((f,i)=>$('track').add(new Option(f.name,i)));if(localFiles.length)setTrack()};$('track').onchange=setTrack;$('speed').onchange=()=>player.playbackRate=Number($('speed').value);$('loop').onchange=()=>player.loop=$('loop').checked;player.onplaying=()=>$('wave').classList.add('play');player.onpause=player.onended=()=>$('wave').classList.remove('play');player.onerror=()=>{$('wave').classList.remove('play');$('audioStatus').textContent='无法播放此文件，请尝试其他格式或浏览器'};
-let voices=[], active=null, timer=null;
-const synth=window.speechSynthesis;
-function loadVoices(){if(!synth)return;const old=$("voice").value;voices=synth.getVoices().filter(v=>/^ko(?:-|$)/i.test(v.lang)).sort((a,b)=>Number(b.localService)-Number(a.localService));$("voice").replaceChildren();voices.forEach(v=>{const o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name+(v.localService?"（本地）":"（在线）");$("voice").append(o)});if(voices.some(v=>v.voiceURI===old))$("voice").value=old;if(!voices.length)$("speechStatus").textContent="正在查找韩语音色…";else if(!active)$("speechStatus").textContent="韩语音色已就绪";}
-if(synth){loadVoices();synth.addEventListener("voiceschanged",loadVoices);setTimeout(loadVoices,1000);}
-function stopSpeech(){active=null;clearTimeout(timer);if(synth)synth.cancel();$("speechStatus").textContent="已停止";}
-function speak(text){const status=$("speechStatus");if(!synth){status.textContent="浏览器不支持语音合成";return}if(active){status.textContent="正在朗读，请稍候或点击停止";return}loadVoices();const voice=voices.find(v=>v.voiceURI===$("voice").value)||voices[0];if(!voice){status.textContent="未找到韩语音色，请检查 Windows 韩语语音包";return}const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.voice=voice;u.rate=Number($("rate").value);active=u;status.textContent="正在准备朗读…";function finish(msg){if(active!==u)return;active=null;clearTimeout(timer);status.textContent=msg;}u.onstart=()=>{if(active!==u)return;clearTimeout(timer);status.textContent="正在朗读…";timer=setTimeout(()=>{finish("朗读超时，请重试");synth.cancel()},60000)};u.onend=()=>finish("朗读完成");u.onerror=e=>finish("朗读失败："+e.error);timer=setTimeout(()=>{if(active!==u)return;finish("语音启动超时，请尝试本地音色");synth.cancel()},12000);try{synth.speak(u)}catch(e){finish("朗读失败："+e.message)}}
+// V6.2 browser-only offline TTS is implemented in browser-tts.js.
 
 names.forEach((n,i)=>$('unit').add(new Option((i+1)+' · '+n,i)));$('unit').value=state.unit;choose(state.part);dictionary();renderTopik();renderProfile();showView('home');
 
@@ -384,4 +443,4 @@ function switchDictionary(mode){
   $("topikDictTab").classList.toggle("active",!isYonsei);
 }
 
-</script></html>
+</script><script src="./browser-tts.js" defer></script><script src="./pwa.js" defer></script></body></html>
