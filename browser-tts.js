@@ -107,6 +107,34 @@
     return mod;
   }
 
+  async function hasCachedVoicePack() {
+    const model = await caches.open(MODEL_CACHE);
+    const voices = await caches.open(VOICE_CACHE);
+    const cached = await Promise.all(REQUIRED_FILES.map(file =>
+      (file.startsWith('voices/') ? voices : model).match(MODEL_BASE + file)));
+    return cached.every(response => response?.ok);
+  }
+
+  async function loadCachedPipeline(mod, options) {
+    const { env, AutoTokenizer, SupertonicForConditionalGeneration, TextToAudioPipeline } = mod;
+    const localOptions = { ...options, local_files_only: true };
+    const previous = env.allowLocalModels;
+    env.allowLocalModels = true;
+    try {
+      const tokenizer = await AutoTokenizer.from_pretrained(MODEL_ID, localOptions);
+      const model = await SupertonicForConditionalGeneration.from_pretrained(MODEL_ID, localOptions);
+      return new TextToAudioPipeline({ task: 'text-to-speech', tokenizer, model });
+    } finally {
+      env.allowLocalModels = previous;
+    }
+  }
+
+  async function readVoiceStyle(voice) {
+    const response = await (await caches.open(VOICE_CACHE)).match(voiceUrl(voice));
+    if (!response?.ok) throw new Error('本地音色 ' + voice + ' 缺失，请重新导入语音包');
+    return new Float32Array(await response.arrayBuffer());
+  }
+
   async function ensurePipeline() {
     if (synthesizer) return synthesizer;
     if (pipelinePromise) return pipelinePromise;
@@ -114,12 +142,13 @@
       setStatus('正在检查离线网页缓存…', 'warn');
       await requireKoreanOfflinePage();
       await requestPersistentStorage();
-      const { pipeline } = await loadTransformerLibrary();
+      const mod = await loadTransformerLibrary();
+      const localOnly = await hasCachedVoicePack();
       setProgress(0, true);
-      setStatus('正在加载 Supertonic 3 韩语模型。首次下载约 210 MB，请保持页面打开…', 'warn');
+      setStatus(localOnly ? '正在初始化已保存的本地模型…' : '正在加载 Supertonic 3 韩语模型。首次下载约 210 MB，请保持页面打开…', 'warn');
       const modelFiles = new Set();
       const pendingFiles = new Set();
-      const pipe = await pipeline('text-to-speech', MODEL_ID, {
+      const options = {
         revision: MODEL_REVISION,
         device: 'wasm',
         dtype: { text_encoder: 'fp32', latent_denoiser: 'q8', voice_decoder: 'fp32' },
@@ -132,7 +161,11 @@
             modelFiles.add(event.file);
           }
         }
-      }).catch(error => {
+      };
+      const pipe = await (localOnly
+        ? loadCachedPipeline(mod, options)
+        : mod.pipeline('text-to-speech', MODEL_ID, options)).catch(error => {
+        if (localOnly) throw new Error('已保存模型初始化失败：' + error.message, { cause: error });
         const files = [...pendingFiles].join('、');
         const context = files ? `模型加载失败（huggingface.co，尚未完成：${files}）` : '模型或 WASM 初始化失败';
         throw new Error(`${context}：${error.message}`, { cause: error });
@@ -147,7 +180,7 @@
           throw new Error('模型文件未完整保存，请检查浏览器存储空间');
         }
         const sample = await pipe('<ko>안녕하세요.</ko>', {
-          speaker_embeddings: voiceUrl('M1'), num_inference_steps: 5
+          speaker_embeddings: await readVoiceStyle('M1'), num_inference_steps: 5
         });
         if (!sample.audio?.length) throw new Error('语音模型未生成试音');
         try { localStorage.setItem('korean-study-v62-tts-ready', '1'); } catch (_) {}
@@ -256,6 +289,7 @@
     const speed = selectedSpeed();
     try {
       unlockAudio();
+      if (transferringPack) return;
       const cache = await caches.open(AUDIO_CACHE);
       const key = await audioCacheKey(clean, voice, speed);
       const cached = await cache.match(key);
@@ -264,13 +298,13 @@
         await playBlob(await cached.blob());
         return;
       }
-      if (!synthesizer && !hasReadyFlag()) {
+      if (!synthesizer && !pipelinePromise && !hasReadyFlag() && !await hasCachedVoicePack()) {
         throw new Error('还没有准备离线语音包。请先联网打开「离线语音与资料」，点击「下载离线语音包」；这一步会下载约 210 MB 模型。');
       }
       const pipe = await ensurePipeline();
       setStatus('正在本机生成韩语读音…', 'warn');
       const result = await pipe(`<ko>${clean}</ko>`, {
-        speaker_embeddings: voiceUrl(voice),
+        speaker_embeddings: await readVoiceStyle(voice),
         num_inference_steps: 5,
         speed
       });
@@ -432,7 +466,7 @@
       await requireKoreanOfflinePage();
       await requestPersistentStorage();
       await storePack(file, percent => {
-        setProgress(percent, true);
+        setProgress(percent * 0.95, true);
         setStatus('正在导入模型和音色 · ' + Math.round(percent) + '%', 'warn');
       });
       setStatus('文件已导入，正在初始化语音并验证试音…', 'warn');

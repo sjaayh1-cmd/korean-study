@@ -1,8 +1,8 @@
-const SHELL_CACHE = 'korean-study-v62-shell-4';
+const SHELL_CACHE = 'korean-study-v62-shell-5';
 const RUNTIME_CACHE = 'korean-study-v62-runtime-2';
 const APP_SHELL = [
   './', './index.html', './topik-vocabulary.html',
-  './extra-learning.html', './manifest.webmanifest', './pwa.js?v=6.2.3', './browser-tts.js?v=6.2.3'
+  './extra-learning.html', './manifest.webmanifest', './pwa.js?v=6.2.4', './browser-tts.js?v=6.2.4'
 ];
 const CACHEABLE_EXTERNAL = url =>
   url.hostname === 'cdn.jsdelivr.net' ||
@@ -32,7 +32,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    const obsolete = keys.filter(key => ['korean-study-v6-android-shell-1', 'korean-study-v6-shell-1', 'korean-study-v62-shell-1', 'korean-study-v62-shell-2', 'korean-study-v62-shell-3'].includes(key));
+    const obsolete = keys.filter(key => ['korean-study-v6-android-shell-1', 'korean-study-v6-shell-1', 'korean-study-v62-shell-1', 'korean-study-v62-shell-2', 'korean-study-v62-shell-3', 'korean-study-v62-shell-4'].includes(key));
     await Promise.all(obsolete.map(key => caches.delete(key)));
     await self.clients.claim();
   })());
