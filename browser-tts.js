@@ -135,7 +135,7 @@
     return new Float32Array(await response.arrayBuffer());
   }
 
-  async function ensurePipeline() {
+  async function ensurePipeline(forPlayback = false) {
     if (synthesizer) return synthesizer;
     if (pipelinePromise) return pipelinePromise;
     pipelinePromise = (async () => {
@@ -179,10 +179,12 @@
         if (!cached.length || cached.some(response => !response)) {
           throw new Error('模型文件未完整保存，请检查浏览器存储空间');
         }
-        const sample = await pipe('<ko>안녕하세요.</ko>', {
-          speaker_embeddings: await readVoiceStyle('M1'), num_inference_steps: 5
-        });
-        if (!sample.audio?.length) throw new Error('语音模型未生成试音');
+        if (!(forPlayback && isAndroid && localOnly && hasReadyFlag())) {
+          const sample = await pipe('<ko>안녕하세요.</ko>', {
+            speaker_embeddings: await readVoiceStyle('M1'), num_inference_steps: 5
+          });
+          if (!sample.audio?.length) throw new Error('语音模型未生成试音');
+        }
         try { localStorage.setItem('korean-study-v62-tts-ready', '1'); } catch (_) {}
         synthesizer = pipe;
       } catch (error) {
@@ -239,17 +241,18 @@
     return audioContext;
   }
 
-  async function playBlob(blob) {
+  async function playBlob(blob, request) {
     const context = unlockAudio();
     if (context) {
       const bytes = await blob.arrayBuffer();
-      const decoded = await context.decodeAudioData(bytes.slice(0));
+      const decoded = await context.decodeAudioData(bytes);
+      await context.resume();
+      if (request !== playbackRequest) return;
       if (activeSource) { try { activeSource.stop(); } catch (_) {} }
       activeSource = context.createBufferSource();
       activeSource.buffer = decoded;
       activeSource.connect(context.destination);
       activeSource.onended = () => { activeSource = null; setStatus('韩语发音完成（本地播放）', 'ok'); };
-      await context.resume();
       activeSource.start(0);
       return;
     }
@@ -282,49 +285,120 @@
 
   function hasReadyFlag() { try { return localStorage.getItem('korean-study-v62-tts-ready') === '1'; } catch (_) { return false; } }
 
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (/Mac/i.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const speechModeKey = 'korean-study-speech-mode';
+  let useAppleVoice = false;
+  let appleUtterance = null;
+  let playbackRequest = 0;
+
+  function modelSteps(text) {
+    return isAndroid && text.length <= 24 ? 3 : 5;
+  }
+
+  function speakWithAppleVoice(text, speed) {
+    const engine = window.speechSynthesis;
+    const voice = engine.getVoices().find(candidate =>
+      /^ko(?:[-_]|$)/i.test(candidate.lang) && candidate.localService);
+    if (!voice) {
+      setStatus('Safari 暂未提供本机韩语音色。可以切回「离线语音模型」，或检查系统的韩语朗读声音。', 'warn');
+      return;
+    }
+    const utterance = new window.SpeechSynthesisUtterance(text);
+    utterance.lang = 'ko-KR';
+    utterance.voice = voice;
+    utterance.rate = speed;
+    appleUtterance = utterance;
+    utterance.onend = () => {
+      if (appleUtterance !== utterance) return;
+      appleUtterance = null;
+      setStatus('浏览器韩语朗读完成。');
+    };
+    utterance.onerror = event => {
+      if (appleUtterance !== utterance) return;
+      appleUtterance = null;
+      setStatus('浏览器韩语朗读失败：' + (event.error || '未知错误'), 'warn');
+    };
+    setStatus('正在使用浏览器自带韩语语音…');
+    engine.speak(utterance);
+  }
+
+  function initAppleVoiceOption() {
+    const selector = byId('appleSpeechMode');
+    if (!selector || !isAppleMobile || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    selector.parentElement.hidden = false;
+    try { useAppleVoice = localStorage.getItem(speechModeKey) === 'apple'; } catch (_) {}
+    selector.value = useAppleVoice ? 'apple' : 'model';
+    window.speechSynthesis.getVoices();
+    selector.addEventListener('change', () => {
+      stopSpeech();
+      useAppleVoice = selector.value === 'apple';
+      try { localStorage.setItem(speechModeKey, selector.value); } catch (_) {}
+      setStatus(useAppleVoice ? '已切换到浏览器自带韩语语音。请点击试听。' : '已切换到离线语音模型。请点击试听。');
+    });
+  }
+
   async function speak(text) {
     const clean = String(text ?? '').trim();
     if (!clean) { setStatus('没有可朗读的韩语内容。', 'warn'); return; }
     const voice = selectedVoice();
     const speed = selectedSpeed();
+    stopSpeech(false);
+    const request = playbackRequest;
     try {
+      if (useAppleVoice) {
+        speakWithAppleVoice(clean, speed);
+        return;
+      }
       unlockAudio();
       if (transferringPack) return;
       const cache = await caches.open(AUDIO_CACHE);
       const key = await audioCacheKey(clean, voice, speed);
       const cached = await cache.match(key);
       if (cached) {
+        const blob = await cached.blob();
+        if (request !== playbackRequest) return;
         setStatus('正在播放本地已缓存读音…', 'ok');
-        await playBlob(await cached.blob());
+        await playBlob(blob, request);
         return;
       }
       if (!synthesizer && !pipelinePromise && !hasReadyFlag() && !await hasCachedVoicePack()) {
         throw new Error('还没有准备离线语音包。请先联网打开「离线语音与资料」，点击「下载离线语音包」；这一步会下载约 210 MB 模型。');
       }
-      const pipe = await ensurePipeline();
+      const pipe = await ensurePipeline(true);
+      if (request !== playbackRequest) return;
       setStatus('正在本机生成韩语读音…', 'warn');
       const result = await pipe(`<ko>${clean}</ko>`, {
         speaker_embeddings: await readVoiceStyle(voice),
-        num_inference_steps: 5,
+        num_inference_steps: modelSteps(clean),
         speed
       });
       const blob = floatAudioToWavBlob(result.audio, result.sampling_rate || 44100);
-      if (clean.length <= 120) {
-        await cache.put(key, new Response(blob, { headers: { 'Content-Type': 'audio/wav', 'X-Korean-TTS-Cached': String(Date.now()) } }));
-        await pruneAudioCache(cache);
-      }
+      if (request !== playbackRequest) return;
       setStatus('正在播放刚生成的本地韩语读音…', 'ok');
-      await playBlob(blob);
+      await playBlob(blob, request);
+      if (clean.length <= 120) {
+        cache.put(key, new Response(blob, { headers: { 'Content-Type': 'audio/wav', 'X-Korean-TTS-Cached': String(Date.now()) } }))
+          .then(() => pruneAudioCache(cache))
+          .catch(error => console.warn('[Korean TTS] 无法保存读音', error));
+      }
     } catch (error) {
       console.error('[Korean TTS]', error);
-      setStatus(`发音失败：${error?.message || error}`, 'warn');
+      if (request === playbackRequest) setStatus(`发音失败：${error?.message || error}`, 'warn');
     }
   }
 
-  function stopSpeech() {
+  function stopSpeech(showStatus = true) {
+    playbackRequest++;
+    if (appleUtterance) {
+      appleUtterance = null;
+      window.speechSynthesis.cancel();
+    }
+    if (activeSource) activeSource.onended = null;
     if (activeSource) { try { activeSource.stop(); } catch (_) {} activeSource = null; }
     if (activeObjectUrl) { URL.revokeObjectURL(activeObjectUrl); activeObjectUrl = null; }
-    setStatus('已停止朗读。', 'ok');
+    if (showStatus) setStatus('已停止朗读。', 'ok');
   }
 
   function testSpeech() {
@@ -488,6 +562,7 @@
     importOfflineVoice(file);
   });
 
+  initAppleVoiceOption();
   window.speak = speak;
   window.stopSpeech = stopSpeech;
   window.testAndroidSpeech = testSpeech; // Keep the existing button hook; it now tests the browser model on all devices.
